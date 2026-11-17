@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software Design and Development Workbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: one study app per Higher unit, each in its textbook's colour; left rail of chapters, one readable column of learn-then-try blocks with in-page Python, web preview or SQL. */
+:root {
+  --bg: #ffffff;
+  --surface: #eef6f7;
+  --surface-2: #dcecef;
+  --ink: #0f2a33;
+  --muted: #4a6670;
+  --line: #cfe0e3;
+  --accent: #0f7c8c;
+  --accent-ink: #ffffff;
+  --info: #2f6fb3;
+  --good: #2e7d4f;
+  --good-bg: #e6f3eb;
+  --bad: #c0392b;
+  --bad-bg: #fbe9e6;
+  --warn: #b7791f;
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1a1f; --surface: #12262d; --surface-2: #1a333b; --ink: #e8f3f5; --muted: #9dbac2; --line: #2a464f;
+    --accent: #3cb7c8; --accent-ink: #062027; --info: #7fb2ea; --good: #6fcf97; --good-bg: #1d3326; --bad: #f08a7c; --bad-bg: #3a1f1a; --warn: #e3b25c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1a1f; --surface: #12262d; --surface-2: #1a333b; --ink: #e8f3f5; --muted: #9dbac2; --line: #2a464f;
+  --accent: #3cb7c8; --accent-ink: #062027; --info: #7fb2ea; --good: #6fcf97; --good-bg: #1d3326; --bad: #f08a7c; --bad-bg: #3a1f1a; --warn: #e3b25c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 17px/1.55 var(--font-body); }
+.layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); min-height: 100vh; }
+aside { background: var(--surface); border-right: 1px solid var(--line); padding: 22px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 19px; line-height: 1.15; padding: 0 10px 16px; }
+.brand small { display: block; font: 700 11px/1.4 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
+#nav { display: flex; flex-direction: column; gap: 2px; }
+#nav a { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 14.5px; line-height: 1.3; }
+#nav a:hover { background: var(--surface-2); }
+#nav a.on { background: var(--accent); color: var(--accent-ink); }
+#nav .num { font: 700 13px var(--font-mono); text-align: center; }
+#nav .mini { font: 500 11.5px var(--font-mono); opacity: .75; }
+#nav a.complete .mini { color: var(--good); opacity: 1; }
+#nav a.on.complete .mini { color: inherit; }
+main { padding: 36px clamp(16px, 4vw, 56px) 80px; max-width: 860px; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 4vw, 38px); line-height: 1.1; margin: 0 0 14px; text-wrap: balance; }
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 21px; margin: 0 0 8px; text-wrap: balance; }
+.eyebrow { font-weight: 700; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+.small { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
+.mono, .code, .bit, .pv span { font-family: var(--font-mono); }
+.bar { display: block; height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.ch-head { margin-bottom: 22px; }
+.intentions, .recall, .exam, .rag, .howto { background: var(--surface); border-radius: 14px; padding: 18px 20px; margin: 22px 0; }
+.intentions ul { margin: 0; padding-left: 20px; }
+.recall { border: 2px dashed var(--line); background: transparent; }
+.exam { background: var(--surface-2); }
+.prose { margin: 26px 0 10px; }
+.prose p { margin: 8px 0; max-width: 68ch; }
+.prose ol, .prose ul { padding-left: 22px; }
+.pv { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; }
+.pv span { min-width: 44px; padding: 6px 4px; text-align: center; background: var(--ink); color: var(--bg); border-radius: 6px; font-weight: 700; font-size: 14px; }
+.pv span.neg { background: var(--accent); color: var(--accent-ink); }
+.pv span.pt { background: transparent; color: var(--ink); min-width: 14px; }
+.code { background: var(--surface); padding: 12px 14px; border-radius: 8px; overflow-x: auto; font-size: 14px; }
+.tbl { border-collapse: collapse; margin: 10px 0; font-size: 15.5px; }
+.tbl th, .tbl td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); }
+.tbl th { color: var(--muted); font-weight: 700; }
+.fig { margin: 22px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+.fig svg { width: 100%; min-width: 520px; height: auto; display: block; }
+
+.task { border: 1.5px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; background: var(--bg); transition: border-color .2s, background .2s; }
+.task.is-correct { border-color: var(--good); background: var(--good-bg); }
+.task.is-shown { border-color: var(--warn); }
+.task.is-marked { border-color: var(--info); }
+.task-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+.tag { font: 700 12px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.gen-tag { color: var(--info); }
+.marks, .streak { font-size: 13px; color: var(--muted); }
+.task.gen { border-style: dashed; border-color: var(--info); }
+.q { margin: 0 0 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+button { font: inherit; cursor: pointer; }
+.primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 9px; padding: 8px 18px; font-weight: 700; text-decoration: none; display: inline-block; }
+.primary.big { padding: 12px 22px; font-size: 17px; }
+.primary.danger { background: var(--bad); color: #fff; }
+.ghost { background: transparent; color: var(--ink); border: 1.5px solid var(--line); border-radius: 9px; padding: 7px 14px; }
+.ghost:hover { border-color: var(--muted); }
+.link { background: none; border: 0; padding: 0; color: var(--info); text-decoration: underline; font-size: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--info); outline-offset: 2px; }
+.feedback { margin-top: 10px; font-weight: 700; min-height: 1em; }
+.is-correct .feedback { color: var(--good); }
+.hint { margin-top: 10px; padding: 10px 12px; background: var(--surface); border-radius: 8px; font-size: 15.5px; }
+input[type=text], textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1.5px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.answer-row input { width: min(240px, 100%); font-family: var(--font-mono); }
+textarea { width: 100%; resize: vertical; }
+input.gap { padding: 3px 6px; font-family: var(--font-mono); margin: 0 2px; }
+.wrong { border-color: var(--bad) !important; background: var(--bad-bg) !important; }
+.gap-text { line-height: 2.2; margin: 0; }
+.bits { display: inline-block; overflow-x: auto; max-width: 100%; }
+.bitrow { display: flex; gap: 5px; }
+.bitrow.places { margin-bottom: 5px; }
+.bitrow.places span { width: 46px; text-align: center; font: 700 13px var(--font-mono); color: var(--muted); }
+.bit { width: 46px; height: 46px; border: 2px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); font-size: 20px; font-weight: 700; padding: 0; }
+.bit:hover { border-color: var(--accent); }
+.bit.wrong { color: var(--bad); }
+.is-correct .bit { border-color: var(--good); }
+.fp { display: flex; flex-wrap: wrap; gap: 14px; }
+.fp .bit { width: 30px; height: 38px; font-size: 16px; }
+.fp .bitrow { gap: 3px; flex-wrap: wrap; }
+.fp-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); border-radius: 9px; padding: 8px 14px; text-align: left; }
+.opt.picked { border-color: var(--accent); background: var(--surface-2); font-weight: 700; }
+.match { display: grid; gap: 8px; }
+.match-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 300px); gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.match-row select { width: 100%; }
+.points { margin-top: 12px; }
+.point { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; }
+.point input { width: 20px; height: 20px; margin-top: 3px; accent-color: var(--accent); }
+.score { font-weight: 700; color: var(--info); }
+.rag-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rag-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.rag-btn { border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 99px; padding: 5px 12px; font-size: 14px; }
+.rag-btn.r0.on { background: var(--bad); border-color: var(--bad); color: #fff; }
+.rag-btn.r1.on { background: var(--warn); border-color: var(--warn); color: #fff; }
+.rag-btn.r2.on { background: var(--good); border-color: var(--good); color: #fff; }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 30px; flex-wrap: wrap; }
+.pager a { color: var(--accent); font-weight: 700; text-decoration: none; }
+.hero { padding: 10px 0 8px; }
+.lede { font-size: 19px; max-width: 60ch; color: var(--muted); }
+.hero-stats { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin: 18px 0 8px; }
+.hero-stats b { font: 800 40px var(--font-display); display: block; line-height: 1; }
+.hero-stats span { font-size: 14px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 22px 0; }
+.card { display: grid; gap: 8px; padding: 16px; border-radius: 14px; background: var(--surface); color: var(--ink); text-decoration: none; border: 1.5px solid transparent; }
+.card:hover { border-color: var(--accent); }
+.card .num { font: 700 13px var(--font-mono); color: var(--accent); }
+.card .ct { font-weight: 700; line-height: 1.3; min-height: 2.6em; }
+.card.complete .bar span { background: var(--good); }
+.confirm { margin-top: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.confirm[hidden] { display: none; }
+.confirm p { margin: 0; font-weight: 700; }
+.savebox { margin: 22px 4px 0; padding: 14px 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.save-title { margin: 0; font-weight: 700; font-size: 14px; }
+.savebox .ghost, .load-label { font-size: 14px; text-align: center; padding: 7px 10px; background: var(--bg); cursor: pointer; display: block; }
+.save-status { margin: 0; }
+.load-confirm { display: grid; gap: 6px; font-size: 14px; }
+.load-confirm[hidden] { display: none; }
+.load-confirm p { margin: 0; }
+.howto .save-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.editor { width: 100%; font: 14.5px/1.5 var(--font-mono); background: var(--surface); color: var(--ink); border: 1.5px solid var(--line); border-radius: 10px; padding: 12px 14px; tab-size: 4; white-space: pre; overflow-x: auto; resize: vertical; margin-top: 4px; }
+.editor:focus { border-color: var(--accent); }
+.stdin-label { display: grid; gap: 4px; margin-top: 10px; }
+.stdin { font: 14px/1.4 var(--font-mono); width: min(360px, 100%); }
+.console { background: #0b1a1f; color: #d8f3e8; font: 14px/1.5 var(--font-mono); padding: 12px 14px; border-radius: 10px; white-space: pre-wrap; margin: 12px 0 0; max-height: 320px; overflow: auto; }
+.console.err { color: #ffd0c8; }
+.preview-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.preview-bar p { margin: 0; }
+.width-toggle { display: flex; gap: 6px; }
+.small-btn { padding: 4px 10px; font-size: 13px; }
+.preview { max-width: 100%; transition: width .2s; }
+.file-label { margin: 10px 0 4px; font-weight: 700; }
+.php-task .console { margin-top: 8px; }
+.stdin-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.stdin-row[hidden] { display: none; }
+.stdin-in { flex: 1; min-width: 0; font: 14px/1.4 var(--font-mono); padding: 8px 10px; border-radius: 8px; border: 2px solid var(--accent, #0f7c8c); background: transparent; color: inherit; }
+.higher-note { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, var(--warn) 14%, var(--bg)); border: 1px solid var(--warn); font-size: 15px; }
+.higher-note ul { margin: 6px 0 0; padding-left: 20px; }
+.model { margin-top: 12px; }
+.files { margin: 6px 0 10px; font-size: 15px; }
+.files summary { cursor: pointer; color: var(--info); }
+.files pre { max-height: 200px; overflow: auto; }
+.mono-line { font-family: var(--font-mono); white-space: pre; font-size: 14.5px; overflow-x: auto; }
+.trace-wrap { overflow-x: auto; }
+.trace td, .trace th { padding: 6px 12px; border: 1px solid var(--line); }
+.prose pre.code, .q pre.code { white-space: pre; }
+button:disabled { opacity: .55; cursor: progress; }
+.back { display: block; font-size: 13.5px; color: var(--muted); text-decoration: none; padding: 0 10px 12px; }
+.back:hover { color: var(--accent); }
+.web-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.preview-wrap .small { margin: 0 0 4px; }
+.preview { width: 100%; height: 360px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+.sql-out { margin-top: 12px; }
+.result td, .result th { border: 1px solid var(--line); padding: 5px 10px; font-size: 14.5px; }
+.result th { background: var(--surface); }
+.dbview { margin: 16px 0; background: var(--surface); border-radius: 12px; padding: 12px 16px; }
+.dbview summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.dbview h4 { margin: 14px 0 4px; }
+@media (max-width: 820px) {
+  .savebox { grid-template-columns: 1fr 1fr; margin: 10px 0 0; padding: 10px 0 0; }
+  .save-title, .save-status, .load-confirm { grid-column: 1 / -1; }
+  .layout { grid-template-columns: 1fr; }
+  aside { position: static; height: auto; padding: 12px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .brand { padding-bottom: 8px; }
+  #nav { flex-direction: row; overflow-x: auto; gap: 4px; }
+  #nav a { grid-template-columns: auto; white-space: nowrap; }
+  #nav .nt, #nav .mini { display: none; }
+  .match-row, .rag-row { grid-template-columns: 1fr; }
+  .bit { width: 34px; height: 40px; font-size: 17px; }
+  .bitrow.places span { width: 34px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside><a class="back" href="index.html">← All workbooks</a><div class="brand"><small>Advanced Higher Computing Science</small>Software Design and Development workbook</div><nav id="nav" aria-label="Chapters"></nav>
+    <div class="savebox" id="savebox">
+      <p class="save-title">My progress file</p>
+      <button type="button" class="ghost save-btn" id="save-btn">Download my progress</button>
+      <label class="ghost load-label" for="load-file">Load my progress</label>
+      <input type="file" id="load-file" accept=".json,application/json" hidden>
+      <p class="save-status small" id="save-status" aria-live="polite"></p>
+      <div class="load-confirm" id="load-confirm" hidden><p id="load-summary"></p><button type="button" class="primary" id="load-yes">Replace my progress</button><button type="button" class="ghost" id="load-no">Cancel</button></div>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<script>
+// ---------- pure logic (tested in node) ----------
+function toTwos(n, bits) {
+  if (n < 0) n = n + 2 ** bits;
+  let s = "";
+  for (let i = 0; i < bits; i++) { s = (n % 2) + s; n = Math.floor(n / 2); }
+  return s;
+}
+function toBinary(n, bits) { return toTwos(n, bits); }
+function fromTwos(b) {
+  let v = 0;
+  const n = b.length;
+  for (let i = 0; i < n; i++) {
+    let p = 2 ** (n - 1 - i);
+    if (i === 0) p = -p;
+    if (b[i] === "1") v += p;
+  }
+  return v;
+}
+function fpEncode(x, m = 15, e = 8) {
+  const sign = x < 0 ? "1" : "0";
+  x = Math.abs(x);
+  let exp = 0;
+  while (x >= 1) { x /= 2; exp++; }
+  while (x > 0 && x < 0.5) { x *= 2; exp--; }
+  let mant = "";
+  for (let i = 0; i < m; i++) { x *= 2; const d = Math.floor(x); mant += d; x -= d; }
+  return { sign, mantissa: mant, exponent: toTwos(exp, e), exp };
+}
+function fpDecode(sign, mant, expBits) {
+  const e = fromTwos(expBits);
+  let m = 0;
+  for (let i = 0; i < mant.length; i++) if (mant[i] === "1") m += 2 ** -(i + 1);
+  return (sign === "1" ? -1 : 1) * m * 2 ** e;
+}
+function sameNumber(input, answer) {
+  const clean = String(input).replace(/[\s,£]/g, "").replace(/bytes?$/i, "").replace(/−/g, "-");
+  if (clean === "") return false;
+  const v = Number(clean);
+  return !Number.isNaN(v) && Math.abs(v - Number(answer)) < 1e-9;
+}
+function sameText(input, accepted) {
+  const norm = (t) => String(t).toLowerCase().replace(/[^a-z0-9.\-]/g, "");
+  return accepted.some((a) => norm(a) === norm(input));
+}
+function mulberry(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function seededShuffle(arr, seedText) {
+  let seed = 0;
+  for (const ch of seedText) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+  const r = mulberry(seed);
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  if (a.every((v, i) => v === arr[i]) && a.length > 1) a.push(a.shift());
+  return a;
+}
+if (false) module.exports = { toTwos, fromTwos, fpEncode, fpDecode, sameNumber, sameText, seededShuffle };
+
+const BOOK = { key: "ah-sdd-workbook-v1", tag: "ah-sdd-workbook", file: "ah-sdd", short: "AH Software Design and Development", level: "ah",
+  howto: ["<b>Code tasks</b>: write Python in the page. <b>Run</b> shows what your program does; <b>Check</b> tests it. Python takes a few seconds to load the first time.", "<b>Keyboard input</b>: when your program reaches <span class='mono'>input()</span>, a box appears under the output. Type the value and press Enter.", "<b>Advanced Higher check</b>: if you use a built-in shortcut that does an assessed algorithm for you, such as <span class='mono'>.sort()</span>, you'll see a note.", "This workbook follows the Advanced Higher course specification (version 5.0, September 2026), including its updated insertion sort design."] };
+// ---------- Advanced Higher Software Design and Development workbook ----------
+// Context throughout: Cairngorm Cycle Hire, which hires out bikes and e-bikes from four stations.
+
+// UML class box as SVG. rows: [visibility, text]
+function umlBox(x, y, w, name, attrs, methods) {
+  const lh = 19, h1 = 30, h2 = attrs.length * lh + 10, h3 = methods.length * lh + 10;
+  const t = (tx, ty, s, extra) => `<text x="${tx}" y="${ty}" ${extra || ""}>${s.replace(/</g, "&lt;")}</text>`;
+  let g = `<rect x="${x}" y="${y}" width="${w}" height="${h1 + h2 + h3}" rx="4" class="u-box"/>`;
+  g += `<line x1="${x}" y1="${y + h1}" x2="${x + w}" y2="${y + h1}" class="u-line"/><line x1="${x}" y1="${y + h1 + h2}" x2="${x + w}" y2="${y + h1 + h2}" class="u-line"/>`;
+  g += t(x + w / 2, y + 20, name, 'text-anchor="middle" class="u-name"');
+  attrs.forEach((a, i) => { g += t(x + 10, y + h1 + 20 + i * lh, a, 'class="u-row"'); });
+  methods.forEach((m, i) => { g += t(x + 10, y + h1 + h2 + 20 + i * lh, m, 'class="u-row"'); });
+  return { svg: g, h: h1 + h2 + h3 };
+}
+const UML_STYLE = `<style>.u-box{fill:var(--surface,#fff);stroke:currentColor;stroke-width:1.5}.u-line{stroke:currentColor;stroke-width:1}.u-name{font-weight:700;font-size:15px;fill:currentColor}.u-row{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;fill:currentColor}.u-arrow{fill:var(--surface,#fff);stroke:currentColor;stroke-width:1.5}.u-label{font-size:12px;fill:currentColor}</style>`;
+function bikeUml() {
+  const a = umlBox(90, 10, 420, "Bike", ["- bikeID : string", "- station : string", "- hourlyRate : real"], ["+ Bike(bikeID, station, hourlyRate)", "+ getBikeID() : string", "+ getStation() : string", "+ hireCost(hours : integer) : real", "+ describe() : string"]);
+  const b = umlBox(90, 10 + a.h + 70, 420, "EBike", ["- batteryLevel : integer"], ["+ EBike(bikeID, station, hourlyRate, batteryLevel)", "+ hireCost(hours : integer) : real", "+ describe() : string"]);
+  const ay = 10 + a.h, by = 10 + a.h + 70;
+  const arrow = `<line x1="300" y1="${by}" x2="300" y2="${ay + 16}" stroke="currentColor" stroke-width="1.5"/><polygon points="300,${ay} 290,${ay + 16} 310,${ay + 16}" class="u-arrow"/>`;
+  return `<svg viewBox="0 0 600 ${by + b.h + 12}" role="img" aria-label="UML class diagram: EBike inherits from Bike" style="max-width:560px;width:100%;color:var(--ink,#0f2a33)">${UML_STYLE}${a.svg}${b.svg}${arrow}</svg>`;
+}
+function fleetUml() {
+  const a = umlBox(20, 10, 250, "Fleet", ["- bikes : array of Bike", "- name : string"], ["+ Fleet(name)", "+ addBike(bike : Bike)", "+ totalCost(hours : integer) : real"]);
+  const b = umlBox(370, 10, 210, "Bike", ["- bikeID : string", "- hourlyRate : real"], ["+ hireCost(hours) : real"]);
+  const arr = `<line x1="270" y1="55" x2="370" y2="55" stroke="currentColor" stroke-width="1.5"/><polygon points="270,55 284,48 298,55 284,62" fill="currentColor"/><text x="345" y="48" class="u-label">0..*</text>`;
+  return `<svg viewBox="0 0 600 ${Math.max(a.h, b.h) + 24}" role="img" aria-label="UML class diagram: a Fleet holds an array of Bike objects" style="max-width:560px;width:100%;color:var(--ink,#0f2a33)">${UML_STYLE}${a.svg}${b.svg}${arr}</svg>`;
+}
+function linkedSvg(values, double) {
+  const w = 96, gap = 46, y = 30;
+  let g = `<text x="4" y="${y + 24}" class="u-label">HEAD</text><line x1="44" y1="${y + 20}" x2="70" y2="${y + 20}" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>`;
+  values.forEach((v, i) => {
+    const x = 72 + i * (w + gap);
+    g += `<rect x="${x}" y="${y}" width="${w}" height="40" rx="4" class="u-box"/><line x1="${x + (double ? 22 : 64)}" y1="${y}" x2="${x + (double ? 22 : 64)}" y2="${y + 40}" class="u-line"/>`;
+    if (double) g += `<line x1="${x + 74}" y1="${y}" x2="${x + 74}" y2="${y + 40}" class="u-line"/>`;
+    g += `<text x="${x + (double ? 48 : 32)}" y="${y + 25}" text-anchor="middle" class="u-row">${v}</text>`;
+    const nx = x + w + gap;
+    if (i < values.length - 1) {
+      g += `<line x1="${x + (double ? 85 : 80)}" y1="${y + 14}" x2="${nx - 2}" y2="${y + 14}" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>`;
+      if (double) g += `<line x1="${nx + 11}" y1="${y + 28}" x2="${x + w + 2}" y2="${y + 28}" stroke="currentColor" stroke-width="1.5" marker-end="url(#ah)"/>`;
+    } else g += `<text x="${x + w + 8}" y="${y + 18}" class="u-label">NULL</text>`;
+  });
+  if (double) g += `<text x="${72 - 34}" y="${y + 58}" class="u-label">NULL ← previous</text>`;
+  const W = 72 + values.length * (w + gap) + 20;
+  return `<svg viewBox="0 0 ${W} ${double ? 104 : 90}" role="img" aria-label="${double ? "Double" : "Single"} linked list: ${values.join(", ")}" style="max-width:${W}px;width:100%;color:var(--ink,#0f2a33)"><defs><marker id="ah" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="currentColor"/></marker></defs>${UML_STYLE}${g}</svg>`;
+}
+
+const BIKE_CLASS = `class Bike:
+    def __init__(self, bike_id, station, hourly_rate):
+        self.__bike_id = bike_id
+        self.__station = station
+        self.__hourly_rate = hourly_rate
+
+    def get_bike_id(self):
+        return self.__bike_id
+
+    def get_station(self):
+        return self.__station
+
+    def get_hourly_rate(self):
+        return self.__hourly_rate
+
+    def hire_cost(self, hours):
+        return self.__hourly_rate * hours
+
+    def describe(self):
+        return self.__bike_id + " at " + self.__station
+`;
+const NODE_CLASS = `class Node:
+    def __init__(self, data):
+        self.data = data
+        self.next = None
+`;
+
+const CHAPTERS = [
+{
+  id: "analysis", num: 1, title: "Analysis",
+  intentions: ["I can identify purpose, scope, boundaries, constraints and requirements", "I can describe the parts of a feasibility study", "I can read and draw a UML use case diagram"],
+  recall: [],
+  blocks: [
+    { type: "text", html: `<h3>From a problem to a requirements specification</h3><p>Cairngorm Cycle Hire wants software to manage bike hires across four stations. Before any design starts, analysis pins down exactly what the software must do.</p><ul><li><b>Purpose</b>: a short statement of what the software is for.</li><li><b>Scope</b>: what the project will deliver (for example, the program, test results and an evaluation) and any limits on it, such as a deadline.</li><li><b>Boundaries</b>: what is inside and outside the solution. Payments by card are outside; recording a hire is inside.</li><li><b>Constraints</b>: things that restrict the solution, such as budget, hardware, time or the language that must be used.</li><li><b>End-user requirements</b>: what the users of the system need to be able to do, in their terms.</li><li><b>Functional requirements</b>: the inputs, processes and outputs the software must provide to meet those needs.</li></ul>` },
+    { type: "match", id: "1a", q: "Classify each statement about the cycle hire software.", options: ["Purpose", "Boundary", "Constraint", "End-user requirement", "Functional requirement"], items: [["To record and cost bike hires at four stations", 0], ["Card payments are handled by a separate system", 1], ["The software must run on the stations' existing tablets", 2], ["Staff want to find a bike quickly by its ID", 3], ["Search the sorted array of bikes for an entered bike ID and display its station", 4], ["The project must be finished within six weeks", 2]] },
+    { type: "text", html: `<h3>Feasibility study</h3><p>Before committing to a project, a <b>feasibility study</b> asks whether it can and should be done.</p><table class="tbl"><tr><th>Area</th><th>Question it answers</th></tr><tr><td>Economic</td><td>Will the benefits outweigh the costs of development, hardware and training?</td></tr><tr><td>Time</td><td>Can it be finished by the deadline with the people available?</td></tr><tr><td>Legal</td><td>Does it meet the law, such as data protection rules for the customer details it stores?</td></tr><tr><td>Technical</td><td>Do the hardware, software and skills exist to build and run it?</td></tr></table><p><b>User surveys</b> (questionnaires and interviews) gather the end-user requirements.</p>` },
+    { type: "match", id: "1b", q: "Which part of the feasibility study does each finding belong to?", options: ["Economic", "Time", "Legal", "Technical"], items: [["Customer names and phone numbers must be stored securely", 2], ["The developer is only available for two months", 1], ["Saving two hours of staff time a day pays for the project in a year", 0], ["The station tablets can't run the database software", 3]] },
+    { type: "text", html: `<h3>UML use case diagrams</h3><p>A <b>use case diagram</b> shows who uses a system and what they use it for.</p><ul><li><b>Actors</b> (stick figures) are people or other systems outside the software.</li><li><b>Use cases</b> (ovals) are the things the actors do, inside the system boundary box.</li><li><b>Relationships</b> are lines joining each actor to the use cases they take part in.</li></ul><figure class="fig"><svg viewBox="0 0 560 230" role="img" aria-label="Use case diagram: Customer and Staff actors with four use cases" style="max-width:540px;width:100%;color:var(--ink,#0f2a33)"><rect x="150" y="10" width="260" height="210" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="280" y="30" text-anchor="middle" font-size="13" fill="currentColor">Cycle hire system</text><g fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="280" cy="65" rx="95" ry="20"/><ellipse cx="280" cy="115" rx="95" ry="20"/><ellipse cx="280" cy="165" rx="95" ry="20"/><ellipse cx="280" cy="205" rx="80" ry="12"/></g><g font-size="13" fill="currentColor" text-anchor="middle"><text x="280" y="70">Check bike availability</text><text x="280" y="120">Book a bike</text><text x="280" y="170">Record a return</text><text x="280" y="209">Sort bikes by cost</text></g><g stroke="currentColor" stroke-width="1.5" fill="none"><circle cx="60" cy="70" r="10"/><line x1="60" y1="80" x2="60" y2="110"/><line x1="44" y1="92" x2="76" y2="92"/><line x1="60" y1="110" x2="46" y2="130"/><line x1="60" y1="110" x2="74" y2="130"/><circle cx="500" cy="120" r="10"/><line x1="500" y1="130" x2="500" y2="160"/><line x1="484" y1="142" x2="516" y2="142"/><line x1="500" y1="160" x2="486" y2="180"/><line x1="500" y1="160" x2="514" y2="180"/><line x1="76" y1="85" x2="185" y2="68"/><line x1="76" y1="95" x2="185" y2="113"/><line x1="484" y1="135" x2="375" y2="118"/><line x1="484" y1="145" x2="375" y2="163"/><line x1="484" y1="150" x2="360" y2="203"/></g><text x="60" y="150" text-anchor="middle" font-size="13" fill="currentColor">Customer</text><text x="500" y="200" text-anchor="middle" font-size="13" fill="currentColor">Staff</text></svg></figure>` },
+    { type: "multi", id: "1c", q: "Using the diagram above, select every true statement.", options: ["The customer can check bike availability", "Staff can record a return", "The customer can sort bikes by cost", "Both actors can book a bike", "The actors are drawn outside the system boundary"], correct: [0, 1, 3, 4] },
+    { type: "choice", id: "1d", q: "A new requirement says the payment provider's system must confirm each booking. How would it appear on the use case diagram?", options: ["As a new use case inside the boundary", "As a second actor outside the boundary, joined to <i>Book a bike</i>", "As a note on the Customer actor", "It wouldn't appear: only people can be actors"], correct: 1 },
+  ],
+  exam: [
+    { type: "written", id: "1x", q: "The company is deciding whether to go ahead with the project. Describe two parts of a feasibility study it should carry out. (2)", marks: 2, points: ["Economic: whether the cost of development, hardware and training is justified by the benefits", "Time: whether it can be completed by the deadline", "Legal: whether it complies with data protection law for the personal data stored", "Technical: whether suitable hardware, software and expertise are available (any two)"] },
+    { type: "written", id: "1y", q: "Explain the difference between an end-user requirement and a functional requirement. (2)", marks: 2, points: ["An end-user requirement describes what the user needs to be able to do, in the user's terms", "A functional requirement describes the inputs, processes and outputs the software must have to meet it"] },
+  ],
+},
+{
+  id: "uml", num: 2, title: "Designing classes with UML",
+  intentions: ["I can read a UML class diagram, including visibility and inheritance", "I can identify instance variables, methods and constructors", "I can show an array of objects on a class diagram"],
+  recall: [
+    { type: "choice", id: "2r1", q: "Recall: in a use case diagram, what does an oval represent?", options: ["An actor", "A use case", "The system boundary"], correct: 1 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Class diagrams</h3><p>A <b>class</b> is a template for creating objects. A UML <b>class diagram</b> has three compartments:</p><ol><li>the <b>class name</b></li><li>the <b>instance variables</b> (properties) with their data types</li><li>the <b>methods</b>, with parameters and return types. A method with the same name as the class is the <b>constructor</b>, which sets up a new object.</li></ol><p><b>Visibility</b>: <span class="mono">-</span> means <b>private</b> (only the class's own methods can use it); <span class="mono">+</span> means <b>public</b> (any code can use it). Keeping instance variables private and providing public methods to read them is <b>encapsulation</b>.</p><p>A hollow-headed arrow points from a <b>sub-class</b> to the class it <b>inherits</b> from.</p>` },
+    { type: "figure", html: bikeUml() },
+    { type: "multi", id: "2a", q: "Using the class diagram, select every true statement.", options: ["EBike inherits bikeID, station and hourlyRate from Bike", "batteryLevel is a public instance variable", "hireCost is defined in both classes, so EBike overrides it", "getStation() can be called on an EBike object", "Bike has a batteryLevel instance variable", "Bike(bikeID, station, hourlyRate) is a constructor"], correct: [0, 2, 3, 5] },
+    { type: "match", id: "2b", q: "Match each term to the part of the diagram it describes.", options: ["Class", "Instance variable", "Method", "Constructor", "Sub-class"], items: [["EBike", 4], ["- hourlyRate : real", 1], ["+ hireCost(hours : integer) : real", 2], ["+ Bike(bikeID, station, hourlyRate)", 3], ["Bike", 0]] },
+    { type: "choice", id: "2c", q: "Why are bikeID, station and hourlyRate private?", options: ["So other classes can't see the class", "So they can only be changed through the class's own methods, protecting them from accidental changes", "So they take less memory", "So EBike can't inherit them"], correct: 1 },
+    { type: "text", html: `<h3>Arrays of objects on a class diagram</h3><p>A class can hold an <b>array of objects</b> of another class. Here a <span class="mono">Fleet</span> holds any number of <span class="mono">Bike</span> objects: the instance variable is typed <span class="mono">array of Bike</span>, and the line between the classes is labelled with how many (0..*).</p>` },
+    { type: "figure", html: fleetUml() },
+    { type: "gap", id: "2d", q: "Complete the description of the Fleet class.", text: "Fleet has a private instance variable called {{bikes}} which is an {{array}} of Bike objects. Its public method {{addBike}} takes one parameter of type {{Bike}}." },
+    { type: "order", id: "2e", q: "A designer is adding a CargoBike class that inherits from Bike and has an extra instance variable for its load limit. Put the steps of drawing it into a sensible order.", items: ["Draw a box with three compartments and name it CargoBike", "Add - loadLimit : integer to the instance variables", "Add the constructor and any methods it overrides or adds", "Draw an inheritance arrow from CargoBike to Bike"] },
+  ],
+  exam: [
+    { type: "written", id: "2x", q: "Explain how the class diagram shows that EBike objects have a station, even though station is not listed in the EBike class. (2)", marks: 2, points: ["The arrow shows EBike is a sub-class of Bike / inherits from Bike", "So it inherits Bike's instance variables (and methods), including station"] },
+    { type: "written", id: "2y", q: "Describe what is meant by encapsulation, referring to the Bike class. (2)", marks: 2, points: ["Instance variables such as hourlyRate are private", "They can only be accessed or changed through the class's public methods, such as getStation()"] },
+  ],
+},
+{
+  id: "classes", num: 3, title: "Classes and objects in Python",
+  intentions: ["I can implement a class with a constructor, private instance variables and methods", "I can instantiate objects and call their methods", "I can explain encapsulation in code"],
+  recall: [
+    { type: "choice", id: "3r1", q: "Recall: what does a - in front of an instance variable mean on a class diagram?", options: ["Public", "Private", "Inherited"], correct: 1 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>From diagram to code</h3><p>The constructor in Python is always called <span class="mono">__init__</span>. Its first parameter, <span class="mono">self</span>, is the object being created. Instance variables whose names start with two underscores are <b>private</b>: code outside the class can't use them directly.</p><pre class="code">${BIKE_CLASS.replace(/</g, "&lt;")}
+# instantiation: creating an object from the class
+b1 = Bike("CB01", "Aviemore", 6.0)
+print(b1.get_station())      # Aviemore
+print(b1.hire_cost(3))       # 18.0</pre>` },
+    { type: "match", id: "3a", q: "Match each line to what it does.", options: ["Instantiation", "Calling a method", "Defining the constructor", "Setting an instance variable"], items: [["b1 = Bike(\"CB01\", \"Aviemore\", 6.0)", 0], ["b1.hire_cost(3)", 1], ["def __init__(self, bike_id, station, hourly_rate):", 2], ["self.__station = station", 3]] },
+    { type: "code", id: "3b", q: "Write a <span class='mono'>Station</span> class. The constructor takes a name and a capacity; both are private. Add <span class='mono'>get_name()</span>, <span class='mono'>get_capacity()</span> and <span class='mono'>is_full(bikes_docked)</span>, which returns True when the number of bikes docked has reached the capacity.",
+      starter: `class Station:
+    def __init__(self, name, capacity):
+        pass
+
+
+s = Station("Aviemore", 12)
+print(s.get_name(), s.get_capacity(), s.is_full(12))
+`,
+      model: `class Station:
+    def __init__(self, name, capacity):
+        self.__name = name
+        self.__capacity = capacity
+
+    def get_name(self):
+        return self.__name
+
+    def get_capacity(self):
+        return self.__capacity
+
+    def is_full(self, bikes_docked):
+        return bikes_docked >= self.__capacity
+
+
+s = Station("Aviemore", 12)
+print(s.get_name(), s.get_capacity(), s.is_full(12))
+`,
+      cases: [{ check: `C = ns.get("Station")
+assert C is not None, "There is no Station class."
+s = C("Kingussie", 8)
+assert s.get_name() == "Kingussie", "get_name() should return the name passed to the constructor."
+assert s.get_capacity() == 8, "get_capacity() should return the capacity."
+assert s.is_full(8) is True and s.is_full(9) is True, "is_full should be True when the bikes docked reach the capacity."
+assert s.is_full(7) is False, "is_full should be False when there is still space."
+assert not hasattr(s, "name") and not hasattr(s, "capacity"), "Make the instance variables private: start their names with two underscores."` }] },
+    { type: "code", id: "3c", q: "Add a <span class='mono'>set_hourly_rate(new_rate)</span> method to Bike. It should only change the rate if the new rate is between 2 and 20 inclusive, and return True if it changed it or False if not. This is encapsulation at work: the class protects its own data.",
+      starter: BIKE_CLASS + `
+    def set_hourly_rate(self, new_rate):
+        return False
+
+
+b = Bike("CB01", "Aviemore", 6.0)
+print(b.set_hourly_rate(8.5), b.get_hourly_rate())
+print(b.set_hourly_rate(50), b.get_hourly_rate())
+`,
+      model: BIKE_CLASS + `
+    def set_hourly_rate(self, new_rate):
+        if new_rate >= 2 and new_rate <= 20:
+            self.__hourly_rate = new_rate
+            return True
+        return False
+
+
+b = Bike("CB01", "Aviemore", 6.0)
+print(b.set_hourly_rate(8.5), b.get_hourly_rate())
+print(b.set_hourly_rate(50), b.get_hourly_rate())
+`,
+      cases: [{ check: `B = ns["Bike"]
+b = B("X1", "Nethy Bridge", 6.0)
+assert hasattr(b, "set_hourly_rate"), "Add a set_hourly_rate method to Bike."
+assert b.set_hourly_rate(8.5) is True and b.get_hourly_rate() == 8.5, "A rate of 8.5 is allowed: change it and return True."
+assert b.set_hourly_rate(50) is False and b.get_hourly_rate() == 8.5, "A rate of 50 is too high: leave the rate alone and return False."
+assert b.set_hourly_rate(1.5) is False and b.get_hourly_rate() == 8.5, "A rate below 2 should be rejected."
+assert b.set_hourly_rate(2) is True and b.set_hourly_rate(20) is True, "2 and 20 are both allowed (inclusive)."` }] },
+    { type: "choice", id: "3d", q: "Outside the class, a programmer writes <span class='mono'>print(b1.__hourly_rate)</span>. What happens?", options: ["It prints 6.0", "An error: the instance variable is private, so code outside the class can't use it", "It prints None", "It changes the rate to 0"], correct: 1 },
+    { type: "code", id: "3e", q: "A Bike's <span class='mono'>describe()</span> method returns a string such as <span class='mono'>CB01 at Aviemore</span>. Create three bikes, put them in a list, and use a loop to print each one's description and its cost for 4 hours. The output should look like <span class='mono'>CB01 at Aviemore: £24.00</span> (use 2 decimal places).",
+      starter: BIKE_CLASS + `
+
+# create three bikes and print each description and 4-hour cost
+`,
+      model: BIKE_CLASS + `
+
+bikes = [Bike("CB01", "Aviemore", 6.0), Bike("CB02", "Kingussie", 5.5), Bike("CB03", "Carrbridge", 7.25)]
+for bike in bikes:
+    print(bike.describe() + ": £" + format(bike.hire_cost(4), ".2f"))
+`,
+      cases: [{ check: `lines = [l for l in output.strip().split("\\n") if l.strip()]
+assert len(lines) >= 3, "Print one line for each of your three bikes."
+import re
+for l in lines[:3]:
+    assert re.match(r"^\\S+ at .+: £\\d+\\.\\d\\d$", l.strip()), "Each line should look like: CB01 at Aviemore: £24.00 (got: " + l.strip() + ")"
+assert "describe()" in source, "Use each bike's describe() method."
+assert "hire_cost(4)" in source.replace(" ", ""), "Use hire_cost(4) for the cost."` }] },
+  ],
+  exam: [
+    { type: "written", id: "3x", q: "A programmer says that making instance variables private makes a program more robust. Explain why. (2)", marks: 2, points: ["Private instance variables can only be changed by the class's own methods", "So the methods can validate changes / code elsewhere can't set invalid values by accident"] },
+  ],
+},
+{
+  id: "inheritance", num: 4, title: "Inheritance and polymorphism",
+  intentions: ["I can implement a sub-class that inherits from a class", "I can override a method in a sub-class", "I can explain polymorphism using an array of objects"],
+  recall: [
+    { type: "choice", id: "4r1", q: "Recall: what is the Python constructor always called?", options: ["constructor", "__init__", "the class name"], correct: 1 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Sub-classes</h3><p>A <b>sub-class</b> inherits all the instance variables and methods of its super-class, then adds its own or <b>overrides</b> existing ones. In Python, the sub-class names its super-class in brackets, and its constructor calls the super-class constructor with <span class="mono">super().__init__(...)</span>.</p><pre class="code">class EBike(Bike):
+    def __init__(self, bike_id, station, hourly_rate, battery_level):
+        super().__init__(bike_id, station, hourly_rate)
+        self.__battery_level = battery_level
+
+    def hire_cost(self, hours):
+        # e-bikes cost the normal rate plus a £5 charge per hire
+        return super().hire_cost(hours) + 5</pre><p>Because <span class="mono">hourly_rate</span> is private to Bike, EBike reaches it through Bike's own methods, here <span class="mono">super().hire_cost(hours)</span>.</p>` },
+    { type: "code", id: "4a", q: "Write the <span class='mono'>EBike</span> class shown above, and also override <span class='mono'>describe()</span> so it adds the battery level, for example <span class='mono'>EB07 at Aviemore (battery 80%)</span>.",
+      starter: BIKE_CLASS + `
+
+class EBike(Bike):
+    pass
+
+
+e = EBike("EB07", "Aviemore", 8.0, 80)
+print(e.describe(), e.hire_cost(2))
+`,
+      model: BIKE_CLASS + `
+
+class EBike(Bike):
+    def __init__(self, bike_id, station, hourly_rate, battery_level):
+        super().__init__(bike_id, station, hourly_rate)
+        self.__battery_level = battery_level
+
+    def get_battery_level(self):
+        return self.__battery_level
+
+    def hire_cost(self, hours):
+        return super().hire_cost(hours) + 5
+
+    def describe(self):
+        return super().describe() + " (battery " + str(self.__battery_level) + "%)"
+
+
+e = EBike("EB07", "Aviemore", 8.0, 80)
+print(e.describe(), e.hire_cost(2))
+`,
+      cases: [{ check: `B, E = ns["Bike"], ns.get("EBike")
+assert E is not None, "There is no EBike class."
+assert issubclass(E, B) and E is not B, "EBike should inherit from Bike: class EBike(Bike):"
+e = E("EB07", "Aviemore", 8.0, 80)
+assert e.get_station() == "Aviemore", "EBike should inherit get_station() from Bike: call super().__init__ in the constructor."
+assert abs(e.hire_cost(2) - 21.0) < 1e-9, "An e-bike at £8 an hour for 2 hours should cost 16 + 5 = 21."
+assert e.describe() == "EB07 at Aviemore (battery 80%)", "describe() should return: EB07 at Aviemore (battery 80%)"
+b = B("CB01", "Aviemore", 8.0)
+assert abs(b.hire_cost(2) - 16.0) < 1e-9, "Don't change Bike: an ordinary bike still costs rate × hours."
+assert "super()" in source, "Use super() to reuse Bike's constructor and methods."` }] },
+    { type: "text", html: `<h3>Polymorphism</h3><p><b>Polymorphism</b> means the same method call behaves differently depending on the class of the object. A loop over an array of objects can call <span class="mono">hire_cost(3)</span> on every item: a Bike uses Bike's version and an EBike uses its overriding version. The loop doesn't need to check which class each object is.</p><pre class="code">fleet = [Bike("CB01", "Aviemore", 6.0), EBike("EB07", "Aviemore", 8.0, 80)]
+for bike in fleet:
+    print(bike.hire_cost(3))    # 18.0, then 29.0</pre>` },
+    { type: "num", id: "4b", q: "Using the classes above, what does <span class='mono'>EBike(\"EB02\", \"Kingussie\", 7.5, 60).hire_cost(4)</span> return?", answer: 35, hint: "7.5 × 4 + 5" },
+    { type: "code", id: "4c", q: "Add a <span class='mono'>CargoBike</span> sub-class with an extra private <span class='mono'>load_limit</span> (kg). A cargo bike costs 1.5 times the normal cost. Then write <span class='mono'>total_cost(fleet, hours)</span>, which returns the total cost of hiring every bike in the array for that many hours, using polymorphism (no checking of classes).",
+      starter: BIKE_CLASS + `
+
+class EBike(Bike):
+    def __init__(self, bike_id, station, hourly_rate, battery_level):
+        super().__init__(bike_id, station, hourly_rate)
+        self.__battery_level = battery_level
+
+    def hire_cost(self, hours):
+        return super().hire_cost(hours) + 5
+
+
+# CargoBike class here
+
+
+def total_cost(fleet, hours):
+    return 0
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), EBike("EB07", "Aviemore", 8.0, 80), CargoBike("CG01", "Aviemore", 10.0, 100)]
+print(total_cost(fleet, 2))
+`,
+      model: BIKE_CLASS + `
+
+class EBike(Bike):
+    def __init__(self, bike_id, station, hourly_rate, battery_level):
+        super().__init__(bike_id, station, hourly_rate)
+        self.__battery_level = battery_level
+
+    def hire_cost(self, hours):
+        return super().hire_cost(hours) + 5
+
+
+class CargoBike(Bike):
+    def __init__(self, bike_id, station, hourly_rate, load_limit):
+        super().__init__(bike_id, station, hourly_rate)
+        self.__load_limit = load_limit
+
+    def get_load_limit(self):
+        return self.__load_limit
+
+    def hire_cost(self, hours):
+        return super().hire_cost(hours) * 1.5
+
+
+def total_cost(fleet, hours):
+    total = 0
+    for bike in fleet:
+        total = total + bike.hire_cost(hours)
+    return total
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), EBike("EB07", "Aviemore", 8.0, 80), CargoBike("CG01", "Aviemore", 10.0, 100)]
+print(total_cost(fleet, 2))
+`,
+      cases: [{ check: `B, E, C = ns["Bike"], ns["EBike"], ns.get("CargoBike")
+assert C is not None and issubclass(C, B), "CargoBike should be a sub-class of Bike."
+c = C("CG01", "Aviemore", 10.0, 100)
+assert abs(c.hire_cost(2) - 30.0) < 1e-9, "A cargo bike at £10 an hour for 2 hours costs 20 × 1.5 = 30."
+f = ns.get("total_cost")
+assert f is not None, "Write the total_cost function."
+fleet = [B("A", "s", 6.0), E("B", "s", 8.0, 80), C("C", "s", 10.0, 100), B("D", "s", 5.0)]
+assert abs(f(fleet, 2) - (12 + 21 + 30 + 10)) < 1e-9, "total_cost should add up hire_cost(hours) for every bike in the array."
+assert abs(f([], 3)) < 1e-9, "An empty fleet costs 0."
+assert "isinstance" not in source and "type(" not in source, "Use polymorphism: call hire_cost on every object without checking its class."` }] },
+    { type: "choice", id: "4d", q: "In <span class='mono'>total_cost</span>, which feature lets one line, <span class='mono'>bike.hire_cost(hours)</span>, work out three different kinds of cost?", options: ["Encapsulation", "Polymorphism", "Instantiation", "A 2-D array"], correct: 1 },
+  ],
+  exam: [
+    { type: "written", id: "4x", q: "Explain how polymorphism is used when total_cost works out the cost of a fleet containing Bike, EBike and CargoBike objects. (2)", marks: 2, points: ["Each class has its own (overridden) version of the hireCost method", "The same call bike.hireCost(hours) runs the version belonging to that object's class, without the loop checking its type"] },
+    { type: "written", id: "4y", q: "Describe one benefit of using inheritance to create EBike and CargoBike. (1)", marks: 1, points: ["Code in Bike (instance variables and methods) is reused rather than rewritten, so there is less code to write, test and maintain"] },
+  ],
+},
+{
+  id: "arrays", num: 5, title: "Records, parallel arrays and 2-D arrays",
+  intentions: ["I can compare parallel 1-D arrays, arrays of records and 2-D arrays", "I can process a 2-D array with nested loops", "I can choose a suitable data structure for a problem"],
+  recall: [
+    { type: "choice", id: "5r1", q: "Recall: which keyword lets a sub-class use its super-class's version of a method?", options: ["self", "super()", "parent"], correct: 1 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Three ways to hold the same data</h3><pre class="code"># parallel 1-D arrays: the same index refers to the same bike
+bike_ids = ["CB01", "CB02", "CB03"]
+rates = [6.0, 5.5, 7.25]
+
+# an array of records: each element keeps its fields together
+from dataclasses import dataclass
+
+@dataclass
+class BikeRecord:
+    bike_id: str
+    rate: float
+
+fleet = [BikeRecord("CB01", 6.0), BikeRecord("CB02", 5.5), BikeRecord("CB03", 7.25)]
+print(fleet[1].rate)      # 5.5</pre><p>A <b>2-D array</b> holds values of one type in rows and columns, such as hires per day (row) at each station (column). <span class="mono">hires[2][1]</span> is row 2, column 1.</p><pre class="code">#            Aviemore Kingussie Carrbridge Nethy
+hires = [   [12,      5,        7,         3],    # Monday
+            [9,       6,        4,         2],    # Tuesday
+            [15,      8,        10,        6]]    # Wednesday</pre>` },
+    { type: "num", id: "5a", q: "Using the hires array above, what is <span class='mono'>hires[2][1]</span>?", answer: 8 },
+    { type: "num", id: "5b", q: "How many hires were there at Carrbridge (column 2) on Tuesday (row 1)?", answer: 4 },
+    { type: "match", id: "5c", q: "Choose the best data structure for each job.", options: ["Parallel 1-D arrays", "Array of records", "2-D array", "Array of objects"], items: [["Daily hire counts for 7 days at 4 stations", 2], ["Customers, each with a name, phone number and number of hires, processed by separate sub-programs", 1], ["Bikes whose behaviour (such as cost) differs by type", 3]] },
+    { type: "code", id: "5d", q: "Write <span class='mono'>station_totals(hires)</span>, which returns a 1-D array of the total hires for each station (column). Use nested loops to work through the 2-D array.",
+      starter: `def station_totals(hires):
+    return []
+
+
+hires = [[12, 5, 7, 3], [9, 6, 4, 2], [15, 8, 10, 6]]
+print(station_totals(hires))   # [36, 19, 21, 11]
+`,
+      model: `def station_totals(hires):
+    totals = []
+    for col in range(len(hires[0])):
+        total = 0
+        for row in range(len(hires)):
+            total = total + hires[row][col]
+        totals.append(total)
+    return totals
+
+
+hires = [[12, 5, 7, 3], [9, 6, 4, 2], [15, 8, 10, 6]]
+print(station_totals(hires))   # [36, 19, 21, 11]
+`,
+      cases: [{ check: `f = ns.get("station_totals")
+assert f is not None, "There is no station_totals function."
+assert f([[12, 5, 7, 3], [9, 6, 4, 2], [15, 8, 10, 6]]) == [36, 19, 21, 11], "Add down each column: Aviemore should total 36."
+assert f([[1, 2], [3, 4], [5, 6], [7, 8]]) == [16, 20], "It should work for any number of rows and columns."
+assert "sum(" not in source, "Add the values yourself with nested loops."` }] },
+    { type: "code", id: "5e", q: "Write <span class='mono'>busiest_day(hires)</span>, which returns the row number of the day with the most hires in total. Use the find-maximum algorithm on the row totals.",
+      starter: `def busiest_day(hires):
+    return 0
+
+
+hires = [[12, 5, 7, 3], [9, 6, 4, 2], [15, 8, 10, 6]]
+print(busiest_day(hires))   # 2
+`,
+      model: `def busiest_day(hires):
+    best_row = 0
+    best_total = -1
+    for row in range(len(hires)):
+        total = 0
+        for col in range(len(hires[row])):
+            total = total + hires[row][col]
+        if total > best_total:
+            best_total = total
+            best_row = row
+    return best_row
+
+
+hires = [[12, 5, 7, 3], [9, 6, 4, 2], [15, 8, 10, 6]]
+print(busiest_day(hires))   # 2
+`,
+      cases: [{ check: `f = ns.get("busiest_day")
+assert f is not None, "There is no busiest_day function."
+assert f([[12, 5, 7, 3], [9, 6, 4, 2], [15, 8, 10, 6]]) == 2, "Wednesday (row 2) has the most hires: 39."
+assert f([[20, 20], [1, 1], [5, 5]]) == 0, "The busiest day can be the first row."
+assert f([[1, 1], [9, 1], [5, 0]]) == 1, "Compare the row totals, not single values."` }] },
+  ],
+  exam: [
+    { type: "written", id: "5x", q: "A program stores each customer's name, phone number and number of hires. Explain why an array of records is a better choice than three parallel 1-D arrays. (2)", marks: 2, points: ["All the data for one customer is held together in one element / structure", "Only one data structure needs to be passed to sub-programs, and the arrays can't get out of step (e.g. when sorting)"] },
+  ],
+},
+{
+  id: "objects", num: 6, title: "Arrays of objects",
+  intentions: ["I can create and populate an array of objects", "I can apply standard algorithms to an array of objects", "I can read and explain code that processes objects"],
+  recall: [
+    { type: "num", id: "6r1", q: "Recall: in <span class='mono'>hires = [[12, 5], [9, 6], [15, 8]]</span>, what is <span class='mono'>hires[1][0]</span>?", answer: 9 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Populating an array of objects</h3><p>An array of objects is often filled from a file or a database query: each row becomes one object. In the 2026 SDD project, a <b>SELECT *</b> query populates the developer-defined class (FR2), the results are held in an <b>array of objects</b> (FR3), and a standard algorithm is applied to that array (FR4 and FR5).</p><pre class="code">rows = [("CB01", "Aviemore", 6.0), ("CB02", "Kingussie", 5.5)]   # e.g. from a query
+fleet = []
+for row in rows:
+    fleet.append(Bike(row[0], row[1], row[2]))</pre>` },
+    { type: "code", id: "6a", q: "Write <span class='mono'>build_fleet(rows)</span>, which turns each row (bike ID, station, rate) into a Bike object and returns the array of objects. Then write <span class='mono'>count_at(fleet, station)</span>, which counts the bikes at a given station using the bikes' <span class='mono'>get_station()</span> method.",
+      starter: BIKE_CLASS + `
+
+def build_fleet(rows):
+    return []
+
+
+def count_at(fleet, station):
+    return 0
+
+
+rows = [("CB01", "Aviemore", 6.0), ("CB02", "Kingussie", 5.5), ("CB03", "Aviemore", 7.25)]
+fleet = build_fleet(rows)
+print(len(fleet), count_at(fleet, "Aviemore"))
+`,
+      model: BIKE_CLASS + `
+
+def build_fleet(rows):
+    fleet = []
+    for row in rows:
+        fleet.append(Bike(row[0], row[1], row[2]))
+    return fleet
+
+
+def count_at(fleet, station):
+    count = 0
+    for bike in fleet:
+        if bike.get_station() == station:
+            count = count + 1
+    return count
+
+
+rows = [("CB01", "Aviemore", 6.0), ("CB02", "Kingussie", 5.5), ("CB03", "Aviemore", 7.25)]
+fleet = build_fleet(rows)
+print(len(fleet), count_at(fleet, "Aviemore"))
+`,
+      cases: [{ check: `B = ns["Bike"]
+bf, ca = ns.get("build_fleet"), ns.get("count_at")
+assert bf and ca, "Write both build_fleet and count_at."
+rows = [("CB01", "Aviemore", 6.0), ("CB02", "Kingussie", 5.5), ("CB03", "Aviemore", 7.25), ("CB04", "Nethy Bridge", 6.0)]
+f = bf(rows)
+assert isinstance(f, list) and len(f) == 4, "build_fleet should return one object per row."
+assert all(isinstance(x, B) for x in f), "Each element should be a Bike object."
+assert f[2].get_bike_id() == "CB03" and f[2].hire_cost(2) == 14.5, "Pass the row values to the Bike constructor in order: ID, station, rate."
+assert ca(f, "Aviemore") == 2 and ca(f, "Kingussie") == 1 and ca(f, "Tomintoul") == 0, "count_at should count the bikes whose station matches."` }] },
+    { type: "code", id: "6b", q: "Write <span class='mono'>cheapest(fleet, hours)</span>, which returns the <b>Bike object</b> with the lowest hire cost for that many hours (find minimum on an array of objects).",
+      starter: BIKE_CLASS + `
+
+def cheapest(fleet, hours):
+    return None
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), Bike("CB02", "Kingussie", 5.5), Bike("CB03", "Carrbridge", 7.25)]
+print(cheapest(fleet, 3).describe())   # CB02 at Kingussie
+`,
+      model: BIKE_CLASS + `
+
+def cheapest(fleet, hours):
+    best = fleet[0]
+    for index in range(1, len(fleet)):
+        if fleet[index].hire_cost(hours) < best.hire_cost(hours):
+            best = fleet[index]
+    return best
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), Bike("CB02", "Kingussie", 5.5), Bike("CB03", "Carrbridge", 7.25)]
+print(cheapest(fleet, 3).describe())   # CB02 at Kingussie
+`,
+      cases: [{ check: `B = ns["Bike"]
+f = ns.get("cheapest")
+assert f is not None, "There is no cheapest function."
+fl = [B("A", "s", 6.0), B("B", "s", 5.5), B("C", "s", 7.25)]
+r = f(fl, 3)
+assert r is fl[1], "Return the Bike object itself (B costs least)."
+fl2 = [B("A", "s", 4.0), B("B", "s", 5.5)]
+assert f(fl2, 2) is fl2[0], "The cheapest bike can be the first one."
+fl3 = [B("A", "s", 9.0), B("B", "s", 8.5), B("C", "s", 3.0)]
+assert f(fl3, 1) is fl3[2], "The cheapest bike can be the last one."
+assert "min(" not in source, "Write the find-minimum algorithm yourself."` }] },
+    { type: "trace", id: "6c", q: "Trace <span class='mono'>cheapest</span> for bikes with rates <span class='mono'>[6.0, 5.5, 7.25, 5.0]</span> and hours = 2. Write each hire cost in full (for example 12.0).", cols: ["index", "fleet[index].hire_cost(2)", "best.hire_cost(2) before", "best changes?"], rows: [["1", "11.0", "12.0", "{{Yes|yes|Y}}"], ["2", "{{14.5}}", "{{11.0|11}}", "{{No|no|N}}"], ["3", "{{10.0|10}}", "{{11.0|11}}", "{{Yes|yes|Y}}"]] },
+  ],
+  exam: [
+    { type: "written", id: "6x", q: "Explain why <span class='mono'>cheapest</span> returns a Bike object rather than just the lowest cost. (1)", marks: 1, points: ["The calling code can then use the object's other properties/methods, e.g. its ID or station, not just the cost"] },
+  ],
+},
+{
+  id: "linked", num: 7, title: "Linked lists",
+  intentions: ["I can describe single and double linked lists using nodes, pointers and HEAD", "I can explain how items are added, deleted and found", "I can compare linked lists with arrays"],
+  recall: [
+    { type: "choice", id: "7r1", q: "Recall: in a 2-D array, which part of <span class='mono'>hires[r][c]</span> is the row?", options: ["r", "c", "hires"], correct: 0 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Single linked lists</h3><p>A <b>linked list</b> is a dynamic data structure made of <b>nodes</b>. Each node holds a <b>data item</b> and a <b>pointer</b> to the next node. <b>HEAD</b> points to the first node, and the last node's pointer is <b>NULL</b> (None in Python). The nodes don't need to be next to each other in memory: the pointers link them.</p>` },
+    { type: "figure", html: linkedSvg(["Ailsa", "Ben", "Cara", "Dev"], false) },
+    { type: "text", html: `<ul><li><b>Traverse</b>: start at HEAD and follow each pointer until NULL. A single linked list can only be traversed in one direction.</li><li><b>Add</b>: create a new node, traverse to where it belongs, then change pointers: the new node points to the next node, and the node before it points to the new node. No data is moved.</li><li><b>Delete</b>: traverse to the node <i>before</i> the one to delete, change its pointer to skip the deleted node, then free the deleted node's memory.</li></ul>` },
+    { type: "order", id: "7a", q: "Put the steps for adding Bea between Ailsa and Ben into order.", items: ["Create a new node holding Bea", "Traverse from HEAD to the Ailsa node", "Set Bea's pointer to the node Ailsa points to (Ben)", "Set Ailsa's pointer to the Bea node"] },
+    { type: "choice", id: "7b", q: "Why must Bea's pointer be set before Ailsa's pointer is changed?", options: ["It mustn't: the order doesn't matter", "If Ailsa's pointer changed first, the only link to Ben would be lost", "Because Bea is created at the end of the list", "Because pointers can only be set once"], correct: 1 },
+    { type: "code", id: "7c", q: "Customers waiting for e-bikes are held in a single linked list. Write <span class='mono'>to_list(head)</span>, which traverses from HEAD and returns the data items in order, and <span class='mono'>add_front(head, data)</span>, which adds a node at the start and returns the new HEAD.",
+      starter: NODE_CLASS + `
+
+def to_list(head):
+    return []
+
+
+def add_front(head, data):
+    return head
+
+
+head = None
+for name in ["Dev", "Cara", "Ben"]:
+    head = add_front(head, name)
+print(to_list(head))   # ['Ben', 'Cara', 'Dev']
+`,
+      model: NODE_CLASS + `
+
+def to_list(head):
+    items = []
+    current = head
+    while current is not None:
+        items.append(current.data)
+        current = current.next
+    return items
+
+
+def add_front(head, data):
+    node = Node(data)
+    node.next = head
+    return node
+
+
+head = None
+for name in ["Dev", "Cara", "Ben"]:
+    head = add_front(head, name)
+print(to_list(head))   # ['Ben', 'Cara', 'Dev']
+`,
+      cases: [{ check: `N, tl, af = ns["Node"], ns.get("to_list"), ns.get("add_front")
+assert tl and af, "Write both to_list and add_front."
+assert tl(None) == [], "An empty list (HEAD is None) has no items."
+a = N("A"); b = N("B"); c = N("C"); a.next = b; b.next = c
+assert tl(a) == ["A", "B", "C"], "to_list should follow the next pointers from HEAD to None."
+h = af(None, "X")
+assert isinstance(h, N) and h.data == "X" and h.next is None, "Adding to an empty list gives one node pointing to None."
+h2 = af(a, "Z")
+assert h2.data == "Z" and h2.next is a, "The new node should point to the old HEAD, and be returned as the new HEAD."` }] },
+    { type: "code", id: "7d", q: "Write <span class='mono'>delete(head, target)</span>, which removes the first node holding <span class='mono'>target</span> and returns the (possibly new) HEAD. Handle deleting the first node, a middle node, the last node, and a target that isn't there.",
+      starter: NODE_CLASS + `
+
+def to_list(head):
+    items = []
+    current = head
+    while current is not None:
+        items.append(current.data)
+        current = current.next
+    return items
+
+
+def delete(head, target):
+    return head
+
+
+head = None
+for name in ["Dev", "Cara", "Ben", "Ailsa"]:
+    node = Node(name)
+    node.next = head
+    head = node
+head = delete(head, "Cara")
+print(to_list(head))   # ['Ailsa', 'Ben', 'Dev']
+`,
+      model: NODE_CLASS + `
+
+def to_list(head):
+    items = []
+    current = head
+    while current is not None:
+        items.append(current.data)
+        current = current.next
+    return items
+
+
+def delete(head, target):
+    if head is None:
+        return None
+    if head.data == target:
+        return head.next
+    previous = head
+    current = head.next
+    while current is not None and current.data != target:
+        previous = current
+        current = current.next
+    if current is not None:
+        previous.next = current.next
+    return head
+
+
+head = None
+for name in ["Dev", "Cara", "Ben", "Ailsa"]:
+    node = Node(name)
+    node.next = head
+    head = node
+head = delete(head, "Cara")
+print(to_list(head))   # ['Ailsa', 'Ben', 'Dev']
+`,
+      cases: [{ check: `N, d = ns["Node"], ns.get("delete")
+assert d, "There is no delete function."
+def build(xs):
+    h = None
+    for x in reversed(xs):
+        n = N(x); n.next = h; h = n
+    return h
+def items(h):
+    out = []
+    while h is not None:
+        out.append(h.data); h = h.next
+    return out
+assert items(d(build(["A", "B", "C", "D"]), "C")) == ["A", "B", "D"], "Deleting a middle node: the node before it should point past it."
+assert items(d(build(["A", "B", "C"]), "A")) == ["B", "C"], "Deleting the first node: return the second node as the new HEAD."
+assert items(d(build(["A", "B", "C"]), "C")) == ["A", "B"], "Deleting the last node: the node before it should point to None."
+assert items(d(build(["A", "B"]), "Z")) == ["A", "B"], "A target that isn't there should leave the list unchanged."
+assert d(None, "A") is None, "Deleting from an empty list should return None."` }] },
+    { type: "text", html: `<h3>Double linked lists</h3><p>In a <b>double linked list</b> each node also has a pointer to the <b>previous</b> node, so the list can be traversed in both directions.</p>` },
+    { type: "figure", html: linkedSvg(["Ailsa", "Ben", "Cara"], true) },
+    { type: "multi", id: "7e", q: "Select every advantage of a double linked list over a single linked list.", options: ["It can be traversed backwards as well as forwards", "When the node to delete is already known, the previous node is found through its previous pointer, so no traversal is needed", "It uses less memory", "Adding before a known node needs no traversal from HEAD"], correct: [0, 1, 3] },
+    { type: "match", id: "7f", q: "Linked list or array?", options: ["Linked list", "Array"], items: [["Size can grow and shrink while the program runs", 0], ["Any element can be reached directly by its index", 1], ["Inserting in the middle needs no data to be moved", 0], ["Binary search can be used on it efficiently", 1]] },
+  ],
+  exam: [
+    { type: "written", id: "7x", q: "Describe how a node is deleted from the middle of a single linked list. (3)", marks: 3, points: ["Traverse from HEAD to the node before the one to be deleted", "Change that node's pointer to point to the node after the one being deleted", "Release/free the memory used by the deleted node"] },
+    { type: "written", id: "7y", q: "Explain one disadvantage of a linked list compared with an array. (1)", marks: 1, points: ["Items can't be accessed directly by index: the list must be traversed from HEAD, which is slower / binary search isn't practical; or extra memory is used for pointers"] },
+  ],
+},
+{
+  id: "search", num: 8, title: "Binary search",
+  intentions: ["I can explain why binary search needs sorted data", "I can trace low, high and mid through a binary search", "I can implement binary search as a procedure or a function"],
+  recall: [
+    { type: "choice", id: "8r1", q: "Recall: what does the last node of a single linked list point to?", options: ["HEAD", "NULL", "The first node"], correct: 1 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Halving the search</h3><p><b>Binary search</b> finds a target in a <b>sorted</b> array. It compares the target with the middle element and throws away the half that can't contain it, repeating until it finds the target or <span class="mono">low</span> passes <span class="mono">high</span>. A linear search of 1000 items can need 1000 comparisons; binary search needs at most 10.</p><p>This follows the course specification's design (Appendix 9):</p><pre class="code">PROCEDURE binarySearch(ARRAY OF INTEGER list, INTEGER target)
+  DECLARE low INITIALLY 0
+  DECLARE high INITIALLY length(list) - 1
+  DECLARE mid INITIALLY 0
+  DECLARE found INITIALLY false
+  WHILE NOT found AND low &lt;= high DO
+    SET mid TO (low + high) DIV 2
+    IF target = list[mid] THEN
+      SEND "Found" TO DISPLAY
+      SET found TO true
+    ELSE IF target &gt; list[mid] THEN
+      SET low TO mid + 1
+    ELSE
+      SET high TO mid - 1
+    END IF
+  END WHILE
+  IF NOT found THEN
+    SEND "Not found" TO DISPLAY
+  END IF
+END PROCEDURE</pre>` },
+    { type: "trace", id: "8a", q: "Trace a binary search for <b>41</b> in <span class='mono'>[3, 8, 15, 22, 29, 34, 41, 47, 52, 60]</span>.", cols: ["low", "high", "mid", "list[mid]", "action"], rows: [["0", "9", "4", "29", "41 > 29, low = {{5}}"], ["{{5}}", "{{9}}", "{{7}}", "{{47}}", "41 < 47, high = {{6}}"], ["{{5}}", "{{6}}", "{{5}}", "{{34}}", "41 > 34, low = {{6}}"], ["{{6}}", "{{6}}", "{{6}}", "{{41}}", "found"]] },
+    { type: "num", id: "8b", q: "Searching the same list for <b>10</b>, how many times is <span class='mono'>mid</span> calculated before the loop ends?", answer: 3, hint: "mid = 4, then 1, then 2; then low > high." },
+    { type: "code", id: "8c", q: "Write <span class='mono'>binary_search(ids, target)</span> as a <b>function</b> that returns True if the target bike ID is in the sorted array, or False if not. Follow the design above: stop as soon as it's found.",
+      starter: `def binary_search(ids, target):
+    return False
+
+
+ids = ["CB01", "CB04", "CB07", "CB12", "CB15", "CB21", "CB30"]
+print(binary_search(ids, "CB12"), binary_search(ids, "CB13"))
+`,
+      model: `def binary_search(ids, target):
+    low = 0
+    high = len(ids) - 1
+    found = False
+    while not found and low <= high:
+        mid = (low + high) // 2
+        if target == ids[mid]:
+            found = True
+        elif target > ids[mid]:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return found
+
+
+ids = ["CB01", "CB04", "CB07", "CB12", "CB15", "CB21", "CB30"]
+print(binary_search(ids, "CB12"), binary_search(ids, "CB13"))
+`,
+      cases: [{ check: `f = ns.get("binary_search")
+assert f is not None, "There is no binary_search function."
+ids = ["CB01", "CB04", "CB07", "CB12", "CB15", "CB21", "CB30"]
+for t in ids:
+    assert f(ids, t) is True, "Every ID in the list should be found, including the first and last (" + t + ")."
+for t in ["CB00", "CB05", "CB13", "CB99"]:
+    assert f(ids, t) is False, "An ID that isn't there should return False (" + t + ")."
+assert f([], "CB01") is False, "Searching an empty array should return False."
+class Spy(list):
+    reads = 0
+    def __getitem__(self, i):
+        Spy.reads += 1
+        return list.__getitem__(self, i)
+big = Spy(["ID%04d" % i for i in range(1000)])
+f(big, "ID0700")
+assert Spy.reads <= 25, "That took " + str(Spy.reads) + " reads of the array: binary search should halve the search each time."
+assert " in ids" not in source and ".index(" not in source and "bisect" not in source, "Write the algorithm yourself."` }] },
+    { type: "code", id: "8d", q: "Change the function so it returns the <b>position</b> of the target, or -1 if it isn't found. Bikes are now objects, sorted by bike ID: compare <span class='mono'>fleet[mid].get_bike_id()</span> with the target.",
+      starter: BIKE_CLASS + `
+
+def find_bike(fleet, target):
+    return -1
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), Bike("CB04", "Kingussie", 5.5), Bike("CB07", "Carrbridge", 7.25), Bike("CB12", "Aviemore", 6.0)]
+print(find_bike(fleet, "CB07"), find_bike(fleet, "CB05"))   # 2 -1
+`,
+      model: BIKE_CLASS + `
+
+def find_bike(fleet, target):
+    low = 0
+    high = len(fleet) - 1
+    position = -1
+    while position == -1 and low <= high:
+        mid = (low + high) // 2
+        if target == fleet[mid].get_bike_id():
+            position = mid
+        elif target > fleet[mid].get_bike_id():
+            low = mid + 1
+        else:
+            high = mid - 1
+    return position
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), Bike("CB04", "Kingussie", 5.5), Bike("CB07", "Carrbridge", 7.25), Bike("CB12", "Aviemore", 6.0)]
+print(find_bike(fleet, "CB07"), find_bike(fleet, "CB05"))   # 2 -1
+`,
+      cases: [{ check: `B, f = ns["Bike"], ns.get("find_bike")
+assert f is not None, "There is no find_bike function."
+ids = ["CB01", "CB04", "CB07", "CB12", "CB15", "CB21"]
+fl = [B(i, "s", 6.0) for i in ids]
+for p, i in enumerate(ids):
+    assert f(fl, i) == p, "find_bike should return the position of " + i + " (" + str(p) + ")."
+assert f(fl, "CB05") == -1 and f(fl, "CB99") == -1 and f(fl, "CB00") == -1, "Return -1 when the ID isn't there."` }] },
+  ],
+  exam: [
+    { type: "written", id: "8x", q: "Explain why binary search is more efficient than linear search for a large sorted array. (2)", marks: 2, points: ["Each comparison halves the number of items left to search", "So far fewer comparisons are needed (e.g. about 10 for 1000 items) than checking each item in turn"] },
+    { type: "written", id: "8y", q: "State the condition that the array must meet before binary search can be used, and explain why. (2)", marks: 2, points: ["The array must be sorted", "Otherwise discarding the half that is greater/less than the middle item could discard the target"] },
+  ],
+},
+{
+  id: "sorting", num: 9, title: "Bubble sort and insertion sort",
+  intentions: ["I can trace bubble sort, including the swapped flag", "I can trace insertion sort as it appears in the 2026 specification", "I can implement both sorts, including on an array of objects"],
+  recall: [
+    { type: "choice", id: "9r1", q: "Recall: binary search only works on…", options: ["arrays of integers", "sorted arrays", "linked lists"], correct: 1 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Bubble sort</h3><p>Bubble sort compares each pair of neighbours and swaps them if they're in the wrong order. After each pass the largest remaining value has "bubbled" to the end, so the next pass can stop one place earlier (<span class="mono">n</span> goes down by 1). A <b>swapped</b> flag stops the sort as soon as a pass makes no swaps, because the array is then sorted.</p><pre class="code">PROCEDURE bubbleSort(ARRAY OF INTEGER list)
+  DECLARE n INITIALLY length(list)
+  DECLARE swapped INITIALLY true
+  WHILE swapped DO
+    SET swapped TO false
+    FOR i FROM 0 TO n - 2 DO
+      IF list[i] &gt; list[i + 1] THEN
+        DECLARE temp INITIALLY list[i]
+        SET list[i] TO list[i + 1]
+        SET list[i + 1] TO temp
+        SET swapped TO true
+      END IF
+    END FOR
+    SET n TO n - 1
+  END WHILE
+END PROCEDURE</pre>` },
+    { type: "trace", id: "9a", q: "Bubble sort <span class='mono'>[7, 3, 9, 2, 5]</span>. Write the array at the end of each pass, separated by commas.", cols: ["Pass", "Array after the pass", "swapped"], rows: [["1", "{{3, 7, 2, 5, 9|3,7,2,5,9}}", "True"], ["2", "{{3, 2, 5, 7, 9|3,2,5,7,9}}", "{{True|true}}"], ["3", "{{2, 3, 5, 7, 9|2,3,5,7,9}}", "{{True|true}}"], ["4", "{{2, 3, 5, 7, 9|2,3,5,7,9}}", "{{False|false}}"]] },
+    { type: "code", id: "9b", q: "Implement <span class='mono'>bubble_sort(values)</span> following the design above. It should sort the array in place (it doesn't need to return anything).",
+      starter: `def bubble_sort(values):
+    pass
+
+
+costs = [7.5, 3.0, 9.25, 2.0, 5.5]
+bubble_sort(costs)
+print(costs)
+`,
+      model: `def bubble_sort(values):
+    n = len(values)
+    swapped = True
+    while swapped:
+        swapped = False
+        for i in range(n - 1):
+            if values[i] > values[i + 1]:
+                temp = values[i]
+                values[i] = values[i + 1]
+                values[i + 1] = temp
+                swapped = True
+        n = n - 1
+
+
+costs = [7.5, 3.0, 9.25, 2.0, 5.5]
+bubble_sort(costs)
+print(costs)
+`,
+      cases: [{ check: `f = ns.get("bubble_sort")
+assert f is not None, "There is no bubble_sort procedure."
+import random
+for data in [[7, 3, 9, 2, 5], [1, 2, 3], [3, 2, 1], [5], [], [4, 4, 1, 4], [random.randint(0, 99) for _ in range(30)]]:
+    a = list(data); f(a)
+    assert a == sorted(data), "The array should be sorted in place: " + str(data) + " gave " + str(a)
+class Spy(list):
+    comps = 0
+    def __getitem__(self, i):
+        Spy.comps += 1
+        return list.__getitem__(self, i)
+s = Spy([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); f(s)
+assert Spy.comps <= 30, "An already sorted array should finish after one pass: use the swapped flag."
+assert ".sort(" not in source and "sorted(" not in source, "Write the algorithm yourself."` }] },
+    { type: "text", html: `<h3>Insertion sort (2026 version)</h3><p>The September 2026 course specification amended the insertion sort design. Insertion sort builds a sorted section at the start of the array. Each pass takes the next value (<span class="mono">key</span>), shifts every larger value in the sorted section one place right, then drops the key into the gap.</p><pre class="code">PROCEDURE insertionSort(ARRAY OF INTEGER list)
+  DECLARE key INITIALLY 0
+  DECLARE index INITIALLY 0
+  FOR i FROM 1 TO length(list) - 1 DO
+    SET key TO list[i]
+    SET index TO i
+    WHILE index &gt; 0 AND key &lt; list[index - 1] DO
+      SET list[index] TO list[index - 1]
+      SET index TO index - 1
+    END WHILE
+    SET list[index] TO key
+  END FOR
+END PROCEDURE</pre><p>Notice the order of the conditions: <span class="mono">index &gt; 0</span> is tested first, so <span class="mono">list[index - 1]</span> is never read when index is 0.</p>` },
+    { type: "trace", id: "9c", q: "Insertion sort <span class='mono'>[6, 2, 8, 1, 4]</span>. Complete each pass.", cols: ["i", "key", "final index", "Array after the pass"], rows: [["1", "2", "0", "2, 6, 8, 1, 4"], ["2", "{{8}}", "{{2}}", "{{2, 6, 8, 1, 4|2,6,8,1,4}}"], ["3", "{{1}}", "{{0}}", "{{1, 2, 6, 8, 4|1,2,6,8,4}}"], ["4", "{{4}}", "{{2}}", "{{1, 2, 4, 6, 8|1,2,4,6,8}}"]] },
+    { type: "code", id: "9d", q: "Implement <span class='mono'>insertion_sort(values)</span> exactly as designed above (a <span class='mono'>for</span> loop with an inner <span class='mono'>while</span>, shifting rather than swapping).",
+      starter: `def insertion_sort(values):
+    pass
+
+
+ages = [34, 19, 52, 27, 41]
+insertion_sort(ages)
+print(ages)
+`,
+      model: `def insertion_sort(values):
+    for i in range(1, len(values)):
+        key = values[i]
+        index = i
+        while index > 0 and key < values[index - 1]:
+            values[index] = values[index - 1]
+            index = index - 1
+        values[index] = key
+
+
+ages = [34, 19, 52, 27, 41]
+insertion_sort(ages)
+print(ages)
+`,
+      cases: [{ check: `f = ns.get("insertion_sort")
+assert f is not None, "There is no insertion_sort procedure."
+import random
+for data in [[6, 2, 8, 1, 4], [1, 2, 3], [3, 2, 1], [9], [], [2, 5, 2, 1], [random.randint(0, 99) for _ in range(25)]]:
+    a = list(data); f(a)
+    assert a == sorted(data), "The array should be sorted in place: " + str(data) + " gave " + str(a)
+assert "while" in source, "Use the inner while loop from the design to shift values along."
+assert ".sort(" not in source and "sorted(" not in source and ".insert(" not in source, "Write the algorithm yourself, shifting values rather than using list methods."` }] },
+    { type: "code", id: "9e", q: "Sort an <b>array of objects</b>: write <span class='mono'>sort_by_rate(fleet)</span>, which uses insertion sort to put the Bike objects in ascending order of hourly rate. Move whole objects, comparing <span class='mono'>get_hourly_rate()</span>.",
+      starter: BIKE_CLASS + `
+
+def sort_by_rate(fleet):
+    pass
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), Bike("CB02", "Kingussie", 5.5), Bike("CB03", "Carrbridge", 7.25), Bike("CB04", "Nethy Bridge", 4.75)]
+sort_by_rate(fleet)
+for bike in fleet:
+    print(bike.get_bike_id(), bike.get_hourly_rate())
+`,
+      model: BIKE_CLASS + `
+
+def sort_by_rate(fleet):
+    for i in range(1, len(fleet)):
+        key = fleet[i]
+        index = i
+        while index > 0 and key.get_hourly_rate() < fleet[index - 1].get_hourly_rate():
+            fleet[index] = fleet[index - 1]
+            index = index - 1
+        fleet[index] = key
+
+
+fleet = [Bike("CB01", "Aviemore", 6.0), Bike("CB02", "Kingussie", 5.5), Bike("CB03", "Carrbridge", 7.25), Bike("CB04", "Nethy Bridge", 4.75)]
+sort_by_rate(fleet)
+for bike in fleet:
+    print(bike.get_bike_id(), bike.get_hourly_rate())
+`,
+      cases: [{ check: `B, f = ns["Bike"], ns.get("sort_by_rate")
+assert f is not None, "There is no sort_by_rate procedure."
+import random
+rates = [6.0, 5.5, 7.25, 4.75, 9.0, 5.0, 6.5]
+fl = [B("ID" + str(i), "s", r) for i, r in enumerate(rates)]
+orig = list(fl)
+f(fl)
+assert [b.get_hourly_rate() for b in fl] == sorted(rates), "The bikes should end up in ascending order of hourly rate."
+assert all(any(b is o for o in orig) for b in fl), "Move the Bike objects themselves; don't create new ones."
+assert ".sort(" not in source and "sorted(" not in source, "Write the insertion sort yourself."` }] },
+    { type: "match", id: "9f", q: "Bubble sort or insertion sort?", options: ["Bubble sort", "Insertion sort"], items: [["Compares neighbouring pairs and swaps them", 0], ["Takes the next value and shifts larger values right to make a gap", 1], ["Uses a swapped flag to stop early", 0], ["Builds a sorted section at the start of the array", 1]] },
+  ],
+  exam: [
+    { type: "written", id: "9x", q: "Explain how the swapped flag makes bubble sort more efficient. (2)", marks: 2, points: ["swapped is set to false at the start of each pass and true when a swap is made", "If a whole pass makes no swaps the list is sorted, so the loop stops without unnecessary passes"] },
+    { type: "written", id: "9y", q: "In the insertion sort design, explain why the condition is written <span class='mono'>index &gt; 0 AND key &lt; list[index - 1]</span> in that order. (1)", marks: 1, points: ["When index reaches 0 the first condition is false so list[index - 1] (list[-1]) is never examined / it stops at the start of the array"] },
+  ],
+},
+{
+  id: "testing", num: 10, title: "Testing and evaluation",
+  intentions: ["I can describe component, integrative, usability, final and end-user testing", "I can evaluate software for fitness for purpose, efficiency, usability, maintainability and robustness", "I can tell the three types of maintenance apart"],
+  recall: [
+    { type: "choice", id: "10r1", q: "Recall: which sort builds a sorted section at the start of the array?", options: ["Bubble sort", "Insertion sort"], correct: 1 },
+  ],
+  blocks: [
+    { type: "text", html: `<h3>Testing at Advanced Higher</h3><ul><li><b>Component testing</b>: each sub-program or class is tested on its own as it is written, with test data that covers normal, extreme and exceptional cases.</li><li><b>Integrative testing</b>: the components are tested together, including the link between the program and the database or web page, to check data passes correctly between them.</li><li><b>Usability testing based on prototypes</b>: users try a low-fidelity prototype of the interface early, so problems are fixed before it is built.</li><li><b>Final testing</b>: the finished solution is tested against every functional requirement, using a test plan of test cases.</li><li><b>End-user testing</b>: people who match the intended users (often described by a <b>persona</b>) carry out realistic tasks and give feedback.</li></ul>` },
+    { type: "match", id: "10a", q: "Which type of testing is each?", options: ["Component testing", "Integrative testing", "Usability testing on a prototype", "Final testing", "End-user testing"], items: [["Testing sort_by_rate on its own with an empty array and a one-item array", 0], ["Checking that rows returned by the database query become correctly populated Bike objects", 1], ["Station staff click through paper screens before any code is written", 2], ["Working through the test plan to show each functional requirement is met", 3], ["A volunteer matching the 'busy station assistant' persona books three bikes and comments", 4]] },
+    { type: "text", html: `<h3>Evaluation</h3><table class="tbl"><tr><th>Criterion</th><th>Question</th></tr><tr><td>Fitness for purpose</td><td>Does it meet every functional and end-user requirement?</td></tr><tr><td>Efficiency</td><td>Does it avoid wasting processor time and memory, e.g. binary search instead of linear, loops instead of repeated code, a swapped flag?</td></tr><tr><td>Usability</td><td>Is it easy for the intended users to use: clear prompts, sensible layout, helpful messages?</td></tr><tr><td>Maintainability</td><td>Could it be changed easily later: modular, commented, meaningful names, constants?</td></tr><tr><td>Robustness</td><td>Does it cope with unexpected input or situations without crashing?</td></tr></table><p>Maintenance comes in three types: <b>corrective</b> (fixing errors found after release), <b>adaptive</b> (changing to suit a new environment, such as new hardware or a new operating system) and <b>perfective</b> (adding features or improving performance because users ask).</p>` },
+    { type: "match", id: "10b", q: "Which type of maintenance is each change?", options: ["Corrective", "Adaptive", "Perfective"], items: [["The program crashes when a station has no bikes: fix it", 0], ["Move the program to new tablets with a different operating system", 1], ["Add a report of the busiest day, requested by the manager", 2], ["Change the database connection after the company switches database server", 1]] },
+    { type: "match", id: "10c", q: "Which evaluation criterion does each comment address?", options: ["Fitness for purpose", "Efficiency", "Usability", "Maintainability", "Robustness"], items: [["Binary search is used, so finding a bike takes at most 7 comparisons", 1], ["Entering letters for the number of hours doesn't crash the program", 4], ["Every class and sub-program is commented and uses meaningful names", 3], ["All ten functional requirements were met in final testing", 0], ["Prompts tell staff exactly what format to use for the bike ID", 2]] },
+  ],
+  exam: [
+    { type: "written", id: "10x", q: "Explain the difference between component testing and integrative testing. (2)", marks: 2, points: ["Component testing tests each sub-program/class/module on its own", "Integrative testing tests that the components work together, e.g. data passes correctly between the program and the database"] },
+    { type: "written", id: "10y", q: "Describe two features of the cycle hire program's code that would make it maintainable. (2)", marks: 2, points: ["Modular: separate classes/sub-programs with parameters", "Internal commentary", "Meaningful identifiers", "Use of local variables / constants (any two)"] },
+  ],
+},
+];
+
+// ---------- state ----------
+const KEY = BOOK.key;
+let S = { tasks: {}, rag: {} };
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* storage unavailable */ }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+const T = (id) => (S.tasks[id] = S.tasks[id] || { att: 0 });
+const isDone = (id) => { const t = S.tasks[id]; return !!t && ["correct", "shown", "marked"].includes(t.s); };
+
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const el = (html) => { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; };
+
+function countable(ch) { return [...ch.recall, ...ch.blocks, ...ch.exam].filter((b) => !["text", "figure", "gen", "dbview"].includes(b.type)); }
+function progress(ch) { const items = countable(ch); const done = items.filter((b) => isDone(b.id)).length; return { done, total: items.length }; }
+
+// ---------- task shell ----------
+function shell(b, label, body, extra = "") {
+  const t = S.tasks[b.id];
+  const status = t && t.s === "correct" ? "is-correct" : t && t.s === "shown" ? "is-shown" : t && t.s === "marked" ? "is-marked" : "";
+  return `<section class="task ${status}" data-id="${b.id}" id="task-${b.id}">
+    <div class="task-head"><span class="tag">${label}</span>${b.marks ? `<span class="marks">${b.marks} mark${b.marks > 1 ? "s" : ""}</span>` : ""}</div>
+    <div class="q">${b.q}</div>${body}
+    <div class="actions">${extra}${b.hint ? `<button class="ghost hint-btn" type="button">Hint</button>` : ""}<button class="ghost show-btn" type="button" ${t && t.att >= 2 && t.s !== "correct" ? "" : "hidden"}>Show answer</button></div>
+    ${b.hint ? `<div class="hint" hidden>${b.hint}</div>` : ""}
+    <div class="feedback" aria-live="polite">${t && t.s === "correct" ? "Correct." : t && t.s === "shown" ? "Answer shown. Try the next one on your own." : ""}</div></section>`;
+}
+const checkBtn = `<button class="primary check-btn" type="button">Check</button>`;
+
+function placeRow(kind, n) {
+  if (kind === "none") return "";
+  const vals = [];
+  for (let i = 0; i < n; i++) vals.push(2 ** (n - 1 - i));
+  if (kind === "twos") vals[0] = "−" + vals[0];
+  return `<div class="bitrow places">${vals.map((v) => `<span>${v}</span>`).join("")}</div>`;
+}
+function bitCells(group, n, values) {
+  let h = "";
+  for (let i = 0; i < n; i++) h += `<button type="button" class="bit" data-group="${group}" data-i="${i}" aria-label="${group} bit ${i + 1}">${values ? values[i] : "0"}</button>`;
+  return h;
+}
+
+// ---------- renderers ----------
+const R = {
+  num(b, label) {
+    const t = S.tasks[b.id] || {};
+    return shell(b, label, `<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" id="in-${b.id}" aria-label="Your answer" value="${esc(t.v ?? "")}"></div>`, checkBtn);
+  },
+  gap(b, label) {
+    const t = S.tasks[b.id] || {};
+    let k = 0;
+    const html = b.text.replace(/\{\{([^}]+)\}\}/g, (m, a) => { const i = k++; const v = (t.v || [])[i] ?? ""; return `<input class="gap" type="text" autocomplete="off" data-k="${i}" aria-label="Gap ${i + 1}" style="width:${Math.max(4, a.split("|")[0].length + 2)}ch" value="${esc(v)}">`; });
+    return shell(b, label, `<p class="gap-text">${html}</p>`, checkBtn);
+  },
+  bits(b, label) {
+    const t = S.tasks[b.id] || {};
+    return shell(b, label, `<div class="bits">${placeRow(b.places || "twos", b.n)}<div class="bitrow">${bitCells("b", b.n, t.v)}</div></div><p class="small">Click a bit to change it.</p>`, checkBtn);
+  },
+  fp(b, label) {
+    const t = S.tasks[b.id] || {};
+    const v = t.v || {};
+    return shell(b, label, `<div class="fp">
+      <div class="fp-part"><span class="fp-label">Sign</span><div class="bitrow">${bitCells("s", 1, v.s)}</div></div>
+      <div class="fp-part"><span class="fp-label">Mantissa (15 bits)</span><div class="bitrow">${bitCells("m", 15, v.m)}</div></div>
+      <div class="fp-part"><span class="fp-label">Exponent (8 bits)</span><div class="bitrow">${bitCells("e", 8, v.e)}</div></div></div><p class="small">Click a bit to change it.</p>`, checkBtn);
+  },
+  choice(b, label) {
+    const t = S.tasks[b.id] || {};
+    return shell(b, label, `<div class="opts">${b.options.map((o, i) => `<button type="button" class="opt ${t.v === i ? "picked" : ""}" data-i="${i}">${o}</button>`).join("")}</div>`);
+  },
+  multi(b, label) {
+    const t = S.tasks[b.id] || {};
+    const v = t.v || [];
+    return shell(b, label, `<div class="opts">${b.options.map((o, i) => `<button type="button" class="opt toggle ${v.includes(i) ? "picked" : ""}" aria-pressed="${v.includes(i)}" data-i="${i}">${o}</button>`).join("")}</div>`, checkBtn);
+  },
+  match(b, label) {
+    const t = S.tasks[b.id] || {};
+    const v = t.v || [];
+    return shell(b, label, `<div class="match">${b.items.map((it, i) => `<label class="match-row"><span>${it[0]}</span><select data-k="${i}" aria-label="${esc(it[0])}"><option value="">Choose…</option>${b.options.map((o, j) => `<option value="${j}" ${String(v[i]) === String(j) ? "selected" : ""}>${o}</option>`).join("")}</select></label>`).join("")}</div>`, checkBtn);
+  },
+  order(b, label) {
+    const t = S.tasks[b.id] || {};
+    const shown = seededShuffle(b.items, b.id);
+    const v = t.v || [];
+    return shell(b, label, `<div class="match">${shown.map((it, i) => `<label class="match-row"><span class="${b.mono ? "mono-line" : ""}">${b.mono ? esc(it) : it}</span><select data-k="${i}" aria-label="Position of ${esc(it)}"><option value="">#</option>${b.items.map((_, j) => `<option value="${j + 1}" ${String(v[i]) === String(j + 1) ? "selected" : ""}>${j + 1}</option>`).join("")}</select></label>`).join("")}</div>`, checkBtn);
+  },
+  written(b, label) {
+    const t = S.tasks[b.id] || {};
+    const marked = t.s === "marked";
+    return shell(b, label, `<textarea rows="${Math.max(3, b.marks * 2)}" id="in-${b.id}" aria-label="Your answer">${esc(t.v || "")}</textarea>
+      <div class="points" ${marked ? "" : "hidden"}><p class="small">Tick each marking point your answer makes.</p>${b.points.map((p, i) => `<label class="point"><input type="checkbox" data-k="${i}" ${(t.ticks || []).includes(i) ? "checked" : ""}> <span>${p}</span></label>`).join("")}<p class="score">${marked ? `You gave yourself ${(t.ticks || []).length} of ${b.marks}.` : ""}</p></div>`,
+      `<button class="primary mark-btn" type="button">${marked ? "Hide marking points" : "Mark my answer"}</button>`);
+  },
+  trace(b, label) {
+    const t = S.tasks[b.id] || {};
+    let k = 0;
+    const cellHtml = (c) => c.replace(/\{\{([^}]+)\}\}/g, (m, a) => { const i = k++; const v = (t.v || [])[i] ?? ""; return `<input class="gap" type="text" autocomplete="off" data-k="${i}" aria-label="Trace cell ${i + 1}" style="width:${Math.max(5, a.split("|")[0].length + 2)}ch" value="${esc(v)}">`; });
+    return shell(b, label, `<div class="trace-wrap"><table class="tbl trace"><tr>${b.cols.map((c) => `<th>${c}</th>`).join("")}</tr>${b.rows.map((r) => `<tr>${r.map((c) => `<td class="mono">${cellHtml(c)}</td>`).join("")}</tr>`).join("")}</table></div>`, checkBtn);
+  },
+  code(b, label) {
+    const t = S.tasks[b.id] || {};
+    const src = t.v ?? b.starter;
+    const files = Object.keys(b.files || {});
+    return `<section class="task code-task ${t.s === "correct" ? "is-correct" : t.s === "shown" ? "is-shown" : ""}" data-id="${b.id}" id="task-${b.id}">
+      <div class="task-head"><span class="tag">${label}</span><span class="marks">Python</span></div>
+      <div class="q">${b.q}</div>
+      ${files.length ? `<details class="files"><summary>Files this program can open: ${files.map((f) => `<span class="mono">${f}</span>`).join(", ")}</summary>${files.map((f) => `<p class="small mono">${f}</p><pre class="code">${esc(b.files[f])}</pre>`).join("")}</details>` : ""}
+      <textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(26, Math.max(8, src.split("\n").length + 1))}" aria-label="Your Python code">${esc(src)}</textarea>
+      <div class="actions"><button class="ghost run-btn" type="button">Run</button><button class="primary code-check" type="button">Check</button><button class="ghost reset-code" type="button">Reset code</button><button class="ghost model-btn" type="button" ${t.att >= 2 && t.s !== "correct" ? "" : "hidden"}>Show model answer</button></div>
+      <div class="higher-note" hidden></div>
+      <pre class="console" hidden></pre>
+      <div class="stdin-row" hidden><span class="small">Keyboard input:</span><input class="stdin-in" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type keyboard input for your program"><button class="primary stdin-send" type="button">Enter</button></div>
+      <div class="feedback" aria-live="polite">${t.s === "correct" ? "All tests passed." : ""}</div>
+      <div class="model" hidden><p class="small"><b>Model answer.</b> Compare it with yours, then try writing it again without looking.</p><pre class="code">${esc(b.model)}</pre></div>
+    </section>`;
+  },
+  web(b, label) {
+    const t = S.tasks[b.id] || {};
+    const src = t.v ?? b.starter;
+    return `<section class="task code-task web-task ${t.s === "correct" ? "is-correct" : t.s === "shown" ? "is-shown" : ""}" data-id="${b.id}" id="task-${b.id}">
+      <div class="task-head"><span class="tag">${label}</span><span class="marks">${b.lang || "HTML"}</span></div>
+      <div class="q">${b.q}</div>
+      <div class="web-grid"><textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(28, Math.max(10, src.split("\n").length + 1))}" aria-label="Your code">${esc(src)}</textarea>
+      <div class="preview-wrap"><div class="preview-bar"><p class="small">Preview</p><div class="width-toggle"><button class="ghost small-btn width-btn" type="button" data-w="375">Phone width</button><button class="ghost small-btn width-btn" type="button" data-w="">Full width</button></div></div><iframe class="preview" title="Preview of your page" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>
+      <div class="actions"><button class="ghost run-btn" type="button">Update preview</button><button class="primary code-check" type="button">Check</button><button class="ghost reset-code" type="button">Reset code</button><button class="ghost model-btn" type="button" ${t.att >= 2 && t.s !== "correct" ? "" : "hidden"}>Show model answer</button></div>
+      <div class="feedback" aria-live="polite">${t.s === "correct" ? "All checks passed." : ""}</div>
+      <div class="model" hidden><p class="small"><b>Model answer.</b> Compare it with yours, then try writing it again without looking.</p><pre class="code">${esc(b.model)}</pre></div>
+    </section>`;
+  },
+  php(b, label) {
+    const t = S.tasks[b.id] || {};
+    const src = t.v ?? b.starter;
+    const files = Object.keys(b.files || {});
+    return `<section class="task code-task web-task php-task ${t.s === "correct" ? "is-correct" : t.s === "shown" ? "is-shown" : ""}" data-id="${b.id}" id="task-${b.id}">
+      <div class="task-head"><span class="tag">${label}</span><span class="marks">PHP</span></div>
+      <div class="q">${b.q}</div>
+      ${files.length ? `<details class="files"><summary>Other files in this website: ${files.map((f) => `<span class="mono">${f}</span>`).join(", ")}</summary>${files.map((f) => `<p class="small mono">${f}</p><pre class="code">${esc(b.files[f])}</pre>`).join("")}</details>` : ""}
+      <p class="small mono file-label">${esc(b.file)}</p>
+      <div class="web-grid"><textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(30, Math.max(10, src.split("\n").length + 1))}" aria-label="Your code for ${esc(b.file)}">${esc(src)}</textarea>
+      <div class="preview-wrap"><div class="preview-bar"><p class="small">Browser: <span class="mono addr">not opened yet</span></p><div class="width-toggle"><button class="ghost small-btn width-btn" type="button" data-w="375">Phone width</button><button class="ghost small-btn width-btn" type="button" data-w="">Full width</button></div></div><iframe class="preview" title="Your website running" sandbox="allow-scripts allow-same-origin allow-forms"></iframe></div></div>
+      <pre class="console err" hidden></pre>
+      <div class="actions"><button class="ghost run-btn" type="button">Run website</button><button class="primary code-check" type="button">Check</button><button class="ghost reset-code" type="button">Reset code</button><button class="ghost model-btn" type="button" ${t.att >= 2 && t.s !== "correct" ? "" : "hidden"}>Show model answer</button></div>
+      <div class="feedback" aria-live="polite">${t.s === "correct" ? "All checks passed." : ""}</div>
+      <div class="model" hidden><p class="small"><b>Model answer.</b> Other correct versions are possible.</p><pre class="code">${esc(b.model)}</pre></div>
+    </section>`;
+  },
+  sql(b, label) {
+    const t = S.tasks[b.id] || {};
+    const src = t.v ?? b.starter ?? "";
+    return `<section class="task code-task sql-task ${t.s === "correct" ? "is-correct" : t.s === "shown" ? "is-shown" : ""}" data-id="${b.id}" id="task-${b.id}">
+      <div class="task-head"><span class="tag">${label}</span><span class="marks">SQL</span></div>
+      <div class="q">${b.q}</div>
+      <textarea class="editor" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${Math.min(14, Math.max(4, src.split("\n").length + 1))}" aria-label="Your SQL">${esc(src)}</textarea>
+      <div class="actions"><button class="ghost run-btn" type="button">Run</button><button class="primary code-check" type="button">Check</button><button class="ghost reset-code" type="button">Reset</button><button class="ghost model-btn" type="button" ${t.att >= 2 && t.s !== "correct" ? "" : "hidden"}>Show model answer</button></div>
+      <div class="sql-out"></div>
+      <div class="feedback" aria-live="polite">${t.s === "correct" ? "Correct: your results match." : ""}</div>
+      <div class="model" hidden><p class="small"><b>Model answer.</b> Other correct versions are possible.</p><pre class="code">${esc(b.model)}</pre></div>
+    </section>`;
+  },
+  dbview() {
+    return `<details class="dbview"><summary>Show the database tables</summary><div class="dbview-body">${Object.entries(DB.tables).map(([name, tb]) => `<h4 class="mono">${name}</h4><div class="trace-wrap"><table class="tbl result">${`<tr>${tb.cols.map((c) => `<th>${c}</th>`).join("")}</tr>`}${tb.rows.map((r) => `<tr>${r.map((v) => `<td>${esc(v === null ? "" : v === true ? "True" : v === false ? "False" : v)}</td>`).join("")}</tr>`).join("")}</table></div>`).join("")}</div></details>`;
+  },
+  text(b) { return `<div class="prose">${b.html}</div>`; },
+  figure(b) { return `<figure class="fig">${b.html}</figure>`; },
+  gen(b) {
+    return `<section class="task gen" data-id="${b.id}" data-kind="${b.kind}"><div class="task-head"><span class="tag gen-tag">Practice machine</span><span class="streak" aria-live="polite"></span></div><div class="q gen-title">${b.title}</div><div class="gen-body"></div>
+      <div class="actions"><button class="primary gen-check" type="button">Check</button><button class="ghost gen-new" type="button">New question</button><button class="ghost gen-show" type="button" hidden>Show answer</button></div><div class="feedback" aria-live="polite"></div></section>`;
+  },
+};
+
+// ---------- reading answers ----------
+const readBits = (node, g) => [...node.querySelectorAll(`.bit[data-group="${g}"]`)].map((x) => x.textContent).join("");
+function markBits(node, g, answer) {
+  node.querySelectorAll(`.bit[data-group="${g}"]`).forEach((x, i) => x.classList.toggle("wrong", x.textContent !== answer[i]));
+}
+function fillBits(node, g, answer) { node.querySelectorAll(`.bit[data-group="${g}"]`).forEach((x, i) => { x.textContent = answer[i]; x.classList.remove("wrong"); }); }
+
+function evaluate(b, node) {
+  switch (b.type) {
+    case "num": { const v = node.querySelector("input").value; return { v, ok: sameNumber(v, b.answer) }; }
+    case "gap": {
+      const ins = [...node.querySelectorAll("input.gap")];
+      const answers = [...b.text.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].split("|"));
+      const v = ins.map((i) => i.value);
+      let ok = true;
+      ins.forEach((inp, i) => { const good = sameText(inp.value, answers[i]); inp.classList.toggle("wrong", !good); if (!good) ok = false; });
+      return { v, ok };
+    }
+    case "trace": {
+      const ins = [...node.querySelectorAll("input.gap")];
+      const answers = [...b.rows.flat().join("\u0001").matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].split("|"));
+      const v = ins.map((i) => i.value);
+      let ok = true;
+      ins.forEach((inp, i) => { const good = sameText(inp.value, answers[i]); inp.classList.toggle("wrong", !good); if (!good) ok = false; });
+      return { v, ok };
+    }
+    case "bits": { const v = readBits(node, "b"); markBits(node, "b", b.answer); return { v: v.split(""), ok: v === b.answer }; }
+    case "fp": {
+      const a = fpEncode(b.value);
+      const v = { s: readBits(node, "s").split(""), m: readBits(node, "m").split(""), e: readBits(node, "e").split("") };
+      markBits(node, "s", a.sign); markBits(node, "m", a.mantissa); markBits(node, "e", a.exponent);
+      return { v, ok: v.s.join("") === a.sign && v.m.join("") === a.mantissa && v.e.join("") === a.exponent };
+    }
+    case "multi": {
+      const v = [...node.querySelectorAll(".opt.picked")].map((x) => Number(x.dataset.i));
+      const ok = v.length === b.correct.length && b.correct.every((c) => v.includes(c));
+      return { v, ok };
+    }
+    case "match": {
+      const sels = [...node.querySelectorAll("select")];
+      const v = sels.map((s) => s.value);
+      let ok = true;
+      sels.forEach((s, i) => { const good = s.value !== "" && Number(s.value) === b.items[i][1]; s.classList.toggle("wrong", !good); if (!good) ok = false; });
+      return { v, ok };
+    }
+    case "order": {
+      const shown = seededShuffle(b.items, b.id);
+      const sels = [...node.querySelectorAll("select")];
+      const v = sels.map((s) => s.value);
+      let ok = true;
+      sels.forEach((s, i) => { const good = Number(s.value) === b.items.indexOf(shown[i]) + 1; s.classList.toggle("wrong", !good); if (!good) ok = false; });
+      return { v, ok };
+    }
+  }
+}
+function revealAnswer(b, node) {
+  switch (b.type) {
+    case "num": node.querySelector("input").value = b.answer; break;
+    case "gap": { const answers = [...b.text.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].split("|")[0]); node.querySelectorAll("input.gap").forEach((inp, i) => { inp.value = answers[i]; inp.classList.remove("wrong"); }); break; }
+    case "trace": { const answers = [...b.rows.flat().join("\u0001").matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].split("|")[0]); node.querySelectorAll("input.gap").forEach((inp, i) => { inp.value = answers[i]; inp.classList.remove("wrong"); }); break; }
+    case "bits": fillBits(node, "b", b.answer); break;
+    case "fp": { const a = fpEncode(b.value); fillBits(node, "s", a.sign); fillBits(node, "m", a.mantissa); fillBits(node, "e", a.exponent); break; }
+    case "choice": node.querySelectorAll(".opt").forEach((x) => x.classList.toggle("picked", Number(x.dataset.i) === b.correct)); break;
+    case "multi": node.querySelectorAll(".opt").forEach((x) => x.classList.toggle("picked", b.correct.includes(Number(x.dataset.i)))); break;
+    case "match": node.querySelectorAll("select").forEach((s, i) => { s.value = b.items[i][1]; s.classList.remove("wrong"); }); break;
+    case "order": { const shown = seededShuffle(b.items, b.id); node.querySelectorAll("select").forEach((s, i) => { s.value = b.items.indexOf(shown[i]) + 1; s.classList.remove("wrong"); }); break; }
+  }
+}
+
+// ---------- generators ----------
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = (arr) => arr[rnd(0, arr.length - 1)];
+const GEN = {
+  twos() { const n = rnd(-128, -1); return { q: `Represent <b>${n}</b> in 8-bit two's complement.`, input: "bits", n: 8, answer: toTwos(n, 8) }; },
+  fromTwos() { const n = rnd(-128, -1); return { q: `Convert <span class="mono">${toTwos(n, 8)}</span> to denary.`, input: "num", answer: n }; },
+  fp() { const fr = pick([0, 0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875]); let v = rnd(0, 40) + fr; if (v === 0) v = 0.75; if (Math.random() < 0.4) v = -v; return { q: `Represent <b>${v}</b> in floating point (sign, 15-bit mantissa, 8-bit exponent).`, input: "fp", value: v }; },
+  fpToDen() { const fr = pick([0.5, 0.25, 0.75, 0.125, 0.375]); let v = rnd(0, 20) + fr; if (Math.random() < 0.4) v = -v; const a = fpEncode(v); return { q: `Convert to denary: sign <span class="mono">${a.sign}</span>, mantissa <span class="mono">${a.mantissa}</span>, exponent <span class="mono">${a.exponent}</span>.`, input: "num", answer: v }; },
+  text() { const c = pick([250, 500, 1200, 1500, 2000, 4000]); const bits = pick([8, 16, 32]); return { q: `How many bytes are needed for <b>${c}</b> characters in ${bits === 8 ? "8-bit extended ASCII" : bits + "-bit Unicode"}?`, input: "num", answer: (c * bits) / 8 }; },
+  bitmap() { const w = pick([640, 800, 1024, 1280, 1920]); const h = pick([480, 600, 720, 768, 1080]); const d = pick([1, 8, 16, 24]); return { q: `What is the file size in <b>bytes</b> of a ${w} × ${h} image with a colour depth of ${d} bit${d > 1 ? "s" : ""}?`, input: "num", answer: (w * h * d) / 8 }; },
+
+  predef() {
+    const words = ["Glasgow", "Inverness", "Aberdeen", "Stirling", "Dundee", "Kirkwall", "Paisley"];
+    const kind = pick(["mod", "int", "sub", "ord", "chr"]);
+    if (kind === "mod") { const x = rnd(10, 99), y = rnd(2, 9); return { q: `What is <span class="mono">${x} % ${y}</span>?`, input: "num", answer: x % y }; }
+    if (kind === "int") { const x = rnd(10, 99), y = rnd(2, 9); return { q: `What is <span class="mono">int(${x} / ${y})</span>?`, input: "num", answer: Math.floor(x / y) }; }
+    if (kind === "sub") { const w = pick(words), a = rnd(0, 2), e = a + rnd(2, 4); return { q: `What is <span class="mono">"${w}"[${a}:${e}]</span>?`, input: "text", answer: w.slice(a, e) }; }
+    if (kind === "ord") { const c = String.fromCharCode(pick([rnd(65, 90), rnd(97, 122)])); return { q: `What is <span class="mono">ord("${c}")</span>?`, input: "num", answer: c.charCodeAt(0) }; }
+    const n = rnd(65, 90); return { q: `What is <span class="mono">chr(${n})</span>?`, input: "text", answer: String.fromCharCode(n) };
+  },
+  maxpos() {
+    const vals = []; while (vals.length < 6) { const v = rnd(2500, 4200); if (!vals.includes(v)) vals.push(v); }
+    const findMax = Math.random() < 0.5; let pos = 0;
+    for (let i = 1; i < vals.length; i++) if (findMax ? vals[i] > vals[pos] : vals[i] < vals[pos]) pos = i;
+    return { q: `<span class="mono">times = [${vals.join(", ")}]</span><br>Find-${findMax ? "maximum" : "minimum"} returns a position. What position does it return? (The first element is position 0.)`, input: "num", answer: pos };
+  },
+};
+const genState = {};
+function newGen(node) {
+  const kind = node.dataset.kind;
+  const g = GEN[kind]();
+  const st = (genState[node.dataset.id] = genState[node.dataset.id] || { streak: 0, done: 0 });
+  st.cur = g; st.att = 0; st.solved = false;
+  let body = `<p class="q">${g.q}</p>`;
+  if (g.input === "num") body += `<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer"></div>`;
+  if (g.input === "text") body += `<div class="answer-row"><input type="text" autocomplete="off" aria-label="Your answer"></div>`;
+  if (g.input === "bits") body += `<div class="bits">${placeRow("twos", 8)}<div class="bitrow">${bitCells("b", 8)}</div></div>`;
+  if (g.input === "fp") body += `<div class="fp"><div class="fp-part"><span class="fp-label">Sign</span><div class="bitrow">${bitCells("s", 1)}</div></div><div class="fp-part"><span class="fp-label">Mantissa (15 bits)</span><div class="bitrow">${bitCells("m", 15)}</div></div><div class="fp-part"><span class="fp-label">Exponent (8 bits)</span><div class="bitrow">${bitCells("e", 8)}</div></div></div>`;
+  node.querySelector(".gen-body").innerHTML = body;
+  node.querySelector(".feedback").textContent = "";
+  node.querySelector(".gen-show").hidden = true;
+  node.classList.remove("is-correct");
+  updateStreak(node);
+}
+function updateStreak(node) { const st = genState[node.dataset.id]; node.querySelector(".streak").textContent = st && st.done ? `${st.done} solved · streak ${st.streak}` : ""; }
+function checkGen(node) {
+  const st = genState[node.dataset.id]; const g = st.cur; let ok;
+  if (g.input === "num") ok = sameNumber(node.querySelector(".gen-body input").value, g.answer);
+  if (g.input === "text") ok = node.querySelector(".gen-body input").value.trim().replace(/^["']|["']$/g, "") === g.answer;
+  if (g.input === "bits") { ok = readBits(node, "b") === g.answer; markBits(node, "b", g.answer); }
+  if (g.input === "fp") { const a = fpEncode(g.value); ok = readBits(node, "s") === a.sign && readBits(node, "m") === a.mantissa && readBits(node, "e") === a.exponent; markBits(node, "s", a.sign); markBits(node, "m", a.mantissa); markBits(node, "e", a.exponent); }
+  const fb = node.querySelector(".feedback");
+  if (ok && !st.solved) { st.solved = true; st.done++; st.streak = st.att === 0 ? st.streak + 1 : 0; fb.textContent = "Correct. Press New question for another."; node.classList.add("is-correct"); }
+  else if (!ok) { st.att++; fb.textContent = "Not yet. Red bits or values are wrong; try again."; if (st.att >= 2) node.querySelector(".gen-show").hidden = false; }
+  updateStreak(node);
+}
+function showGen(node) {
+  const st = genState[node.dataset.id]; const g = st.cur;
+  if (g.input === "num" || g.input === "text") node.querySelector(".gen-body input").value = g.answer;
+  if (g.input === "bits") fillBits(node, "b", g.answer);
+  if (g.input === "fp") { const a = fpEncode(g.value); fillBits(node, "s", a.sign); fillBits(node, "m", a.mantissa); fillBits(node, "e", a.exponent); }
+  st.streak = 0; st.solved = true; updateStreak(node);
+  node.querySelector(".feedback").textContent = "Answer shown. Press New question and try another.";
+}
+
+// ---------- Python in a background worker ----------
+const PY_CDN = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/";
+let LIB_BASE = "";
+try { const u = new URL(".", document.baseURI); if (/^https?:$/.test(u.protocol)) LIB_BASE = u.href; } catch (e) {}
+const PY_LOCAL = LIB_BASE ? LIB_BASE + "pyodide/" : "";
+const HARNESS = "class __NeedInput(BaseException):\n    pass\n\n\ndef __run(src, inputs, check, files, live=False, seed=0):\n    import io, contextlib, traceback, random\n    if seed:\n        random.seed(seed)\n    for name in files:\n        with open(name, \"w\") as handle:\n            handle.write(files[name])\n    queue = list(inputs)\n    buf = io.StringIO()\n\n    def fake_input(prompt=\"\"):\n        buf.write(str(prompt))\n        if not queue and live:\n            raise __NeedInput()\n        if not queue:\n            raise EOFError(\"the program asked for more keyboard input than was given\")\n        value = queue.pop(0)\n        buf.write(value + \"\\n\")\n        return value\n\n    def set_inputs(values):\n        queue[:] = list(values)\n\n    def inputs_left():\n        return len(queue)\n\n    def where(err):\n        line = None\n        for frame in traceback.extract_tb(err.__traceback__):\n            if frame.filename == \"your_program.py\":\n                line = frame.lineno\n        return line\n\n    ns = {\"__name__\": \"__main__\", \"input\": fake_input}\n    status, message = \"ok\", \"\"\n    try:\n        code = compile(src, \"your_program.py\", \"exec\")\n        with contextlib.redirect_stdout(buf):\n            exec(code, ns)\n    except SyntaxError as err:\n        status, message = \"syntax\", \"Syntax error on line \" + str(err.lineno) + \": \" + str(err.msg)\n    except __NeedInput:\n        status = \"input\"\n    except BaseException as err:\n        line = where(err)\n        status = \"execution\"\n        message = \"Execution error\" + (\" on line \" + str(line) if line else \"\") + \": \" + type(err).__name__ + \": \" + str(err)\n    output = buf.getvalue()\n    if status == \"ok\" and check:\n        env = {\"ns\": ns, \"output\": output, \"source\": src, \"set_inputs\": set_inputs, \"inputs_left\": inputs_left}\n        quiet = io.StringIO()\n        try:\n            with contextlib.redirect_stdout(quiet):\n                exec(check, env)\n        except AssertionError as err:\n            status, message = \"fail\", str(err)\n        except BaseException as err:\n            line = where(err)\n            status = \"execution\"\n            message = \"Your code raised \" + type(err).__name__ + \": \" + str(err) + (\" (line \" + str(line) + \")\" if line else \"\")\n    return {\"status\": status, \"output\": output, \"message\": message}\n";
+let pyWorker = null, pyReady = null, pyReq = 0;
+const pyPending = {};
+function startPython() {
+  const src = `const bases = ${JSON.stringify([PY_LOCAL, PY_CDN].filter(Boolean))};
+let py;
+async function boot() {
+  let lastErr;
+  for (const base of bases) {
+    try {
+      if (typeof loadPyodide === "undefined") importScripts(base + "pyodide.js");
+      const opts = { indexURL: base };
+      if (base.indexOf("cdn.jsdelivr.net") < 0) {
+        let name = "";
+        for (const n of ["python_stdlib.bin", "python_stdlib.wasm"]) {
+          if (!name) { try { const r = await fetch(base + n, { method: "HEAD" }); if (r.ok) name = n; } catch (e) {} }
+        }
+        if (!name) throw new Error("no local Python library");
+        opts.stdLibURL = base + name;
+      }
+      return await loadPyodide(opts);
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+const ready = boot().then((p) => { py = p; py.runPython(${JSON.stringify(HARNESS)}); postMessage({ type: "ready" }); }).catch((e) => postMessage({ type: "loadfail", error: String(e) }));
+onmessage = async (e) => {
+  const d = e.data;
+  try {
+    await ready;
+    py.globals.set("__args", py.toPy(d));
+    const r = py.runPython("__run(__args['src'], __args['inputs'], __args['check'], __args['files'], __args['live'], __args['seed'])");
+    const out = r.toJs({ dict_converter: Object.fromEntries });
+    r.destroy();
+    postMessage(Object.assign({ type: "result", id: d.id }, out));
+  } catch (err) {
+    postMessage({ type: "result", id: d.id, status: "execution", output: "", message: String(err) });
+  }
+};`;
+  pyWorker = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+  pyReady = new Promise((resolve, reject) => {
+    pyWorker.onmessage = (e) => {
+      const m = e.data;
+      if (m.type === "ready") resolve();
+      else if (m.type === "loadfail") reject(new Error(m.error));
+      else if (m.type === "result" && pyPending[m.id]) { clearTimeout(pyPending[m.id].timer); pyPending[m.id].resolve(m); delete pyPending[m.id]; }
+    };
+    pyWorker.onerror = (e) => reject(e);
+  });
+  pyReady.catch(() => { if (pyWorker) pyWorker.terminate(); pyWorker = null; });
+}
+async function runPython(src, inputs, check, files, live, seed) {
+  if (!pyWorker) startPython();
+  await pyReady;
+  return new Promise((resolve) => {
+    const id = ++pyReq;
+    const timer = setTimeout(() => {
+      if (pyWorker) pyWorker.terminate();
+      pyWorker = null;
+      delete pyPending[id];
+      resolve({ status: "timeout", output: "", message: "Your program ran for more than 5 seconds, so it was stopped. Look for a loop that never ends." });
+    }, 5000);
+    pyPending[id] = { resolve, timer };
+    pyWorker.postMessage({ id, src, inputs, check, files, live: !!live, seed: seed || 0 });
+  });
+}
+
+const HIGHER_RULES = [
+  [/\bbreak\b/, "<span class='mono'>break</span> isn't in the Higher course: use a conditional loop that stops when its condition is met."],
+  [/\btry\s*:/, "<span class='mono'>try</span>/<span class='mono'>except</span> isn't in the Higher course: validate input with a conditional loop instead."],
+  [/\b(max|min|sum)\s*\(/, "Built-in <span class='mono'>max()</span>, <span class='mono'>min()</span> and <span class='mono'>sum()</span> do the standard algorithms for you: in the exam you must write the loop yourself."],
+  [/\.sort\s*\(|\bsorted\s*\(/, "Sorting isn't in the Higher course."],
+  [/\.index\s*\(|\.count\s*\(/, "<span class='mono'>.index()</span> and <span class='mono'>.count()</span> replace the linear search and count occurrences algorithms: write the loop yourself."],
+  [/\[[^\]\n]*\bfor\b[^\]\n]*\bin\b[^\]\n]*\]/, "List comprehensions aren't in the Higher course: build the array with a fixed loop."],
+];
+const AH_RULES = [
+  [/\.sort\s*\(|\bsorted\s*\(/, "Python's built-in sort does the work for you. The course assesses bubble sort and insertion sort, so write the algorithm yourself."],
+  [/\bbisect\b/, "<span class='mono'>bisect</span> does the binary search for you: write the algorithm yourself."],
+  [/\bimport\s+(tkinter|pygame)|\bfrom\s+(tkinter|pygame)/, "Tkinter and PyGame are pre-written frameworks, which the 2026 project rules don't allow."],
+];
+const LEVEL_RULES = BOOK.level === "ah" ? AH_RULES : HIGHER_RULES;
+const LEVEL_NAME = BOOK.level === "ah" ? "Advanced Higher check" : "Higher check";
+function higherNote(node, src) {
+  const notes = LEVEL_RULES.filter(([re]) => re.test(src.replace(/#.*$/gm, ""))).map(([, msg]) => `<li>${msg}</li>`);
+  const box = node.querySelector(".higher-note");
+  box.hidden = !notes.length;
+  box.innerHTML = notes.length ? `<b>${LEVEL_NAME}</b><ul>${notes.join("")}</ul>` : "";
+}
+function showConsole(node, text, isError) {
+  const c = node.querySelector(".console");
+  c.hidden = false;
+  c.classList.toggle("err", !!isError);
+  c.textContent = text || "(no output)";
+}
+async function codeRun(b, node, mode) {
+  const src = node.querySelector(".editor").value;
+  const fb = node.querySelector(".feedback");
+  const btns = node.querySelectorAll(".run-btn, .code-check");
+  btns.forEach((x) => (x.disabled = true));
+  higherNote(node, src);
+  fb.textContent = pyWorker ? (mode === "run" ? "Running…" : "Testing…") : "Loading Python. The first time takes about 10 seconds…";
+  try {
+    if (mode === "run" || mode === "input") {
+      const row = node.querySelector(".stdin-row"), box = node.querySelector(".stdin-in");
+      if (mode === "run") { node._inputs = []; node._seed = Math.floor(Math.random() * 1e9) + 1; }
+      else { node._inputs.push(box.value); box.value = ""; }
+      row.hidden = true;
+      const r = await runPython(src, node._inputs, "", b.files || {}, true, node._seed);
+      if (r.status === "input") {
+        showConsole(node, r.output, false);
+        row.hidden = false;
+        fb.textContent = "Your program is waiting for keyboard input. Type it in the box and press Enter.";
+        btns.forEach((x) => (x.disabled = false));
+        box.focus();
+        return;
+      }
+      showConsole(node, r.output + (r.message ? (r.output ? "\n" : "") + r.message : ""), r.status !== "ok");
+      fb.textContent = r.status === "ok" ? (r.output.trim() ? "Program finished. Press Check to test it." : "Program finished with nothing displayed. Does it call your function and print the result? Press Check to test it.") : r.status === "timeout" ? r.message : "Your program stopped with an error: read the last line of the output.";
+    } else {
+      const t = T(b.id);
+      t.v = src; t.att++;
+      let failed = null, last = null;
+      for (const c of b.cases) {
+        const r = await runPython(src, c.inputs || [], c.check, c.files || b.files || {});
+        last = r;
+        if (r.status !== "ok") { failed = r; break; }
+      }
+      if (!failed) {
+        if (t.s !== "shown") t.s = "correct";
+        node.classList.add("is-correct"); node.classList.remove("is-shown");
+        fb.textContent = `All tests passed.`;
+        node.querySelector(".model-btn").hidden = true;
+        showConsole(node, last.output, false);
+      } else {
+        fb.textContent = failed.status === "fail" ? "Not yet: " + failed.message : failed.status === "timeout" ? failed.message : "Not yet: your program stopped with an error.";
+        showConsole(node, failed.output + (failed.status !== "fail" && failed.message ? (failed.output ? "\n" : "") + failed.message : ""), failed.status !== "fail");
+        if (t.att >= 2) node.querySelector(".model-btn").hidden = false;
+      }
+      save();
+    }
+  } catch (err) {
+    fb.textContent = "Python couldn't load. Check your internet connection, then press Run or Check again.";
+  }
+  btns.forEach((x) => (x.disabled = false));
+}
+
+// ---------- web tasks: live preview in a frame ----------
+function placeholderImage(name) {
+  let hue = 0;
+  for (const ch of name) hue = (hue * 31 + ch.charCodeAt(0)) % 360;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="300"><rect width="600" height="300" fill="hsl(${hue},45%,55%)"/><text x="300" y="160" font-family="sans-serif" font-size="34" fill="white" text-anchor="middle">${name}</text></svg>`;
+  return "data:image/svg+xml;base64," + btoa(svg);
+}
+const webHelpers = { img: placeholderImage };
+function withImages(html) {
+  return html.replace(/(["'])(?:images|media)\/([\w-]+)\.(?:jpe?g|png|gif)\1/g, (m, q, name) => q + placeholderImage(name) + q);
+}
+function renderPreview(node, html) {
+  const frame = node.querySelector(".preview");
+  return new Promise((resolve) => {
+    frame.onload = () => setTimeout(resolve, 60);
+    const guard = `<script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(a){e.preventDefault();}},true);document.addEventListener("submit",function(e){e.preventDefault();},true);<\/script>`;
+    let page = withImages(html);
+    page = /<head[^>]*>/i.test(page) ? page.replace(/<head[^>]*>/i, (m) => m + guard) : guard + page;
+    frame.srcdoc = page;
+  });
+}
+async function webCheck(b, node) {
+  const src = node.querySelector(".editor").value;
+  const fb = node.querySelector(".feedback");
+  const t = T(b.id);
+  t.v = src; t.att++;
+  await renderPreview(node, src);
+  const frame = node.querySelector(".preview");
+  let problem = null;
+  try {
+    const doc = frame.contentDocument, win = frame.contentWindow;
+    for (const check of b.checks) { problem = check(doc, win, webHelpers); if (problem) break; }
+  } catch (err) { problem = "Your page caused an error while it was being checked: " + err.message; }
+  if (!problem) {
+    if (t.s !== "shown") t.s = "correct";
+    node.classList.add("is-correct"); node.classList.remove("is-shown");
+    fb.textContent = "All checks passed.";
+    node.querySelector(".model-btn").hidden = true;
+  } else {
+    fb.textContent = "Not yet: " + problem;
+    if (t.att >= 2) node.querySelector(".model-btn").hidden = false;
+    renderPreview(node, src);
+  }
+  save();
+}
+
+// ---------- SQL tasks: an in-page SQLite database ----------
+const SQL_BASES = [LIB_BASE ? LIB_BASE + "sqljs/" : "", "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/"].filter(Boolean);
+let sqlReady = null;
+function loadSqlFrom(base) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = base + "sql-wasm.js";
+    s.onload = () => window.initSqlJs({ locateFile: (f) => base + f }).then(resolve, reject);
+    s.onerror = () => reject(new Error("sql.js failed to load"));
+    document.head.appendChild(s);
+  });
+}
+function loadSql() {
+  if (sqlReady) return sqlReady;
+  sqlReady = SQL_BASES.reduce((p, base) => p.catch(() => loadSqlFrom(base)), Promise.reject());
+  sqlReady.catch(() => { sqlReady = null; });
+  return sqlReady;
+}
+function sqlLiteral(v) {
+  if (v === null) return "NULL";
+  if (typeof v === "number") return String(v);
+  if (typeof v === "boolean") return v ? "1" : "0";
+  return "'" + String(v).replace(/'/g, "''") + "'";
+}
+// MySQL (as used in school) -> SQLite (what runs in the page)
+function mysqlSql(s) {
+  return s
+    .replace(/\b(CREATE|DROP)\s+DATABASE\s+(IF\s+(NOT\s+)?EXISTS\s+)?\w+\s*;?/gi, "")
+    .replace(/\bUSE\s+\w+\s*;/gi, "")
+    .replace(/\bINT(EGER)?(\s*\(\s*\d+\s*\))?(?=[^,()]*\bAUTO_INCREMENT\b)/gi, "INTEGER")
+    .replace(/\s*\bAUTO_INCREMENT\b/gi, "")
+    .replace(/\)\s*ENGINE\s*=\s*\w+/gi, ")")
+    .replace(/(>=|<=|<>|!=|>|<|=)\s*ANY\s*\(\s*SELECT\s+(DISTINCT\s+)?([\w.]+)\s+FROM/gi, (m, op, d, c) =>
+      op === "=" ? `IN (SELECT ${c} FROM` : op === ">" || op === ">=" ? `${op} (SELECT MIN(${c}) FROM` : op === "<" || op === "<=" ? `${op} (SELECT MAX(${c}) FROM` : m);
+}
+function seedSql() {
+  if (typeof DB === "undefined") return "";
+  let out = DB.schema + "\n";
+  for (const [name, tb] of Object.entries(DB.tables)) for (const r of tb.rows) out += `INSERT INTO ${name} (${tb.cols.join(", ")}) VALUES (${r.map(sqlLiteral).join(", ")});\n`;
+  return out;
+}
+function freshDb(SQL, b) {
+  const db = new SQL.Database();
+  db.exec("PRAGMA foreign_keys = ON;");
+  if (!(b && b.empty)) db.exec(seedSql());
+  if (b && b.setup) db.exec(mysqlSql(b.setup));
+  return db;
+}
+function runSql(SQL, sql, b) {
+  const db = freshDb(SQL, b);
+  try {
+    const res = db.exec(mysqlSql(sql));
+    const changed = db.getRowsModified();
+    return { ok: true, res, changed, db };
+  } catch (err) {
+    return { ok: false, error: err.message, db };
+  }
+}
+function tableHtml(r) {
+  if (!r) return "";
+  const body = r.values.slice(0, 200).map((row) => `<tr>${row.map((v) => `<td>${esc(v === null ? "NULL" : typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v)}</td>`).join("")}</tr>`).join("");
+  return `<div class="trace-wrap"><table class="tbl result"><tr>${r.columns.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>${body}</table></div><p class="small">${r.values.length} row${r.values.length === 1 ? "" : "s"}</p>`;
+}
+const normVal = (v) => (v === null ? "NULL" : typeof v === "number" ? String(Math.round(v * 100) / 100) : String(v).trim());
+function sameResult(a, b, ordered, names) {
+  if (!a || !b) return a === b ? null : "Your query returned no results table.";
+  if (a.columns.length !== b.columns.length) return `Your results have ${a.columns.length} column${a.columns.length === 1 ? "" : "s"}; the answer has ${b.columns.length}. Check which fields you SELECT.`;
+  if (names) for (let i = 0; i < b.columns.length; i++) if (a.columns[i].toLowerCase() !== b.columns[i].toLowerCase()) return `Column ${i + 1} should be called ${b.columns[i]}. Use AS to give it that name.`;
+  if (a.values.length !== b.values.length) return `Your query returned ${a.values.length} row${a.values.length === 1 ? "" : "s"}; the answer has ${b.values.length}. Check your WHERE conditions${ordered ? "" : " and GROUP BY"}.`;
+  const ra = a.values.map((r) => r.map(normVal).join("\u0001")), rb = b.values.map((r) => r.map(normVal).join("\u0001"));
+  if (ordered) { for (let i = 0; i < ra.length; i++) if (ra[i] !== rb[i]) return `Row ${i + 1} doesn't match. Check your ORDER BY${i === 0 ? " and the values you calculate" : ""}.`; return null; }
+  const sa = ra.slice().sort(), sb = rb.slice().sort();
+  for (let i = 0; i < sa.length; i++) if (sa[i] !== sb[i]) return "Your rows contain different values from the answer. Check your conditions and any calculations.";
+  return null;
+}
+function sqlHelpers(db) {
+  const q = (sql) => { const r = db.exec(sql); return r.length ? r[0] : { columns: [], values: [] }; };
+  const tables = () => q("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").values.map((r) => r[0]);
+  const findTable = (name) => tables().find((t) => t.toLowerCase() === name.toLowerCase());
+  const cols = (t) => q(`PRAGMA table_info(${t})`).values.map((r) => ({ name: r[1], type: String(r[2]).toLowerCase(), notnull: !!r[3], pk: r[5] }));
+  const fks = (t) => q(`PRAGMA foreign_key_list(${t})`).values.map((r) => ({ table: r[2], from: r[3], to: r[4] }));
+  const sqlOf = (t) => (q(`SELECT sql FROM sqlite_master WHERE name = '${t}'`).values[0] || [""])[0];
+  const tryRun = (sql) => { try { db.exec(mysqlSql(sql)); return null; } catch (e) { return e.message; } };
+  return { q, tables, findTable, cols, fks, sqlOf, tryRun };
+}
+function structureHtml(db) {
+  const h = sqlHelpers(db);
+  const ts = h.tables();
+  if (!ts.length) return `<p class="small">The database has no tables.</p>`;
+  return `<p class="small">Tables in the database now:</p>` + ts.map((t) => `<p class="small mono"><b>${esc(t)}</b>: ${h.cols(t).map((c) => esc(c.name + " " + c.type + (c.pk ? " (primary key)" : "") + (c.notnull && !c.pk ? " not null" : ""))).join(", ")}${h.fks(t).map((f) => esc(`; ${f.from} → ${f.table}(${f.to})`)).join("")}</p>`).join("");
+}
+async function sqlTask(b, node, mode) {
+  const src = node.querySelector(".editor").value;
+  const fb = node.querySelector(".feedback");
+  const out = node.querySelector(".sql-out");
+  fb.textContent = sqlReady ? "" : "Loading the database…";
+  let SQL;
+  try { SQL = await loadSql(); } catch (e) { fb.textContent = "The database couldn't load. Check your internet connection and try again."; return; }
+  const mine = runSql(SQL, src, b);
+  if (!mine.ok) { out.innerHTML = `<pre class="console err">${esc(mine.error)}</pre>`; fb.textContent = "Your SQL has an error: read the message above."; }
+  if (mode === "run") {
+    if (mine.ok) {
+      out.innerHTML = mine.res.length ? tableHtml(mine.res[mine.res.length - 1]) : `<p class="small">Statement ran. ${mine.changed} row${mine.changed === 1 ? "" : "s"} changed.</p>`;
+      if (b.verify && !mine.res.length) { const v = mine.db.exec(b.verify); out.innerHTML += `<p class="small">The table afterwards:</p>` + tableHtml(v[0]); }
+      else if (!mine.res.length) out.innerHTML += structureHtml(mine.db);
+      fb.textContent = "Query ran. Press Check to test it.";
+    }
+    mine.db.close();
+    return;
+  }
+  const t = T(b.id);
+  t.v = src; t.att++;
+  let problem = null;
+  if (!mine.ok) problem = "Your SQL has an error.";
+  else {
+    const model = runSql(SQL, b.model, b);
+    if (b.check) {
+      try { problem = b.check(sqlHelpers(mine.db)); } catch (err) { problem = "Your database couldn't be checked: " + err.message; }
+      out.innerHTML = structureHtml(mine.db);
+    } else if (b.verify) {
+      const mv = mine.db.exec(b.verify)[0], wv = model.db.exec(b.verify)[0];
+      problem = sameResult(mv, wv, true, false);
+      if (problem) problem = "The table isn't changed in the right way. Check your WHERE condition and the values you set.";
+      out.innerHTML = `<p class="small">The table after your statement:</p>` + tableHtml(mv);
+    } else {
+      const mr = mine.res[mine.res.length - 1], wr = model.res[model.res.length - 1];
+      out.innerHTML = tableHtml(mr);
+      problem = sameResult(mr, wr, !!b.ordered, !!b.names);
+      if (!problem && b.mustUse) for (const [re, msg] of b.mustUse) if (!re.test(src)) { problem = msg; break; }
+    }
+    model.db.close();
+  }
+  mine.db.close();
+  if (!problem) {
+    if (t.s !== "shown") t.s = "correct";
+    node.classList.add("is-correct"); node.classList.remove("is-shown");
+    fb.textContent = "Correct: your results match.";
+    node.querySelector(".model-btn").hidden = true;
+  } else {
+    fb.textContent = "Not yet: " + problem;
+    if (t.att >= 2) node.querySelector(".model-btn").hidden = false;
+  }
+  save();
+}
+
+// ---------- PHP tasks: PHP 8.3 running in a worker ----------
+let phpW = null, phpN = 0, phpBoot = null;
+const phpPend = {};
+function phpWorker() {
+  if (phpBoot) return phpBoot;
+  phpBoot = new Promise((resolve, reject) => {
+    if (!LIB_BASE) { reject(new Error("PHP needs the site to be served over http(s).")); return; }
+    phpW = new Worker(LIB_BASE + "php/php-worker.js", { type: "module" });
+    phpW.onmessage = (e) => {
+      if (e.data.type === "boot") { resolve(); return; }
+      const p = phpPend[e.data.id];
+      if (p) { delete phpPend[e.data.id]; p(e.data); }
+    };
+    phpW.onerror = (e) => reject(new Error(e.message || "PHP couldn't start"));
+  });
+  phpBoot.catch(() => { phpBoot = null; });
+  return phpBoot;
+}
+async function phpCall(m, ms) {
+  await phpWorker();
+  return new Promise((resolve) => {
+    m.id = ++phpN;
+    const timer = setTimeout(() => {
+      delete phpPend[m.id];
+      phpW.terminate(); phpBoot = null; phpLive = null;
+      resolve({ ok: false, timeout: true, error: "Your PHP took too long, so it was stopped. Check for a loop that never ends." });
+    }, ms || 8000);
+    phpPend[m.id] = (d) => { clearTimeout(timer); resolve(d); };
+    phpW.postMessage(m);
+  });
+}
+let phpLive = null;   // which task's website is loaded in the worker
+function phpFiles(b, node) { return Object.assign({}, b.files || {}, { [b.file]: node.querySelector(".editor").value }); }
+async function phpReset(b, node, files) {
+  const r = await phpCall({ cmd: "reset", files, seed: seedSql() }, 90000);
+  phpLive = r.ok ? b.id : null;
+  return r;
+}
+function phpErrorLine(r) {
+  const e = (r.errors || "").split("\n").find((l) => /Fatal|Parse error|syntax error/i.test(l)) || "";
+  return e.replace(/^PHP\s+/, "").replace(/ in \/www\//, " in ").trim();
+}
+function inlineAssets(html, files) {
+  return html.replace(/<link[^>]*href=["']([^"']+\.css)["'][^>]*>/gi, (m, f) => (files[f] != null ? `<style>${files[f]}</style>` : m));
+}
+function showPhpPage(b, node, page, r, files) {
+  node._page = page.split("?")[0];
+  node.querySelector(".addr").textContent = page;
+  const con = node.querySelector(".console");
+  const fatal = phpErrorLine(r);
+  con.hidden = !(fatal || !r.ok || r.status === 404);
+  con.textContent = !r.ok ? r.error : r.status === 404 ? r.errors : fatal;
+  const nav = `<script>(function(){var id=${JSON.stringify(b.id)};
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;e.preventDefault();var h=a.getAttribute("href")||"";if(/^(https?:|mailto:|tel:|#)/.test(h))return;parent.postMessage({wbNav:id,href:h},"*");},true);
+document.addEventListener("submit",function(e){e.preventDefault();var f=e.target,fd=new FormData(f);if(e.submitter&&e.submitter.name)fd.append(e.submitter.name,e.submitter.value);parent.postMessage({wbNav:id,href:f.getAttribute("action")||"",method:(f.getAttribute("method")||"GET").toUpperCase(),body:new URLSearchParams(fd).toString()},"*");},true);})();<\/script>`;
+  let html = withImages(inlineAssets(r.text || "", files));
+  html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, (m) => m + nav) : nav + html;
+  node.querySelector(".preview").srcdoc = html;
+}
+async function phpOpen(b, node, page, method, body) {
+  const fb = node.querySelector(".feedback");
+  const files = phpFiles(b, node);
+  if (phpLive !== b.id || node._dirty !== false) {
+    fb.textContent = phpBoot ? "Starting your website…" : "Loading PHP (the first time takes a few seconds)…";
+    const rr = await phpReset(b, node, files);
+    if (!rr.ok) { fb.textContent = "PHP couldn't start: " + rr.error; return; }
+    node._dirty = false;
+  }
+  const r = await phpCall({ cmd: "request", page, method: method || "GET", body: body || "" });
+  showPhpPage(b, node, page, r, files);
+  fb.textContent = r.timeout ? r.error : "Use the page in the browser box. Press Check to test your code.";
+}
+function resolveHref(node, href) {
+  const cur = node._page || "";
+  href = (href || "").replace(/^\.\//, "");
+  if (!href) return cur;
+  if (href.startsWith("?")) return cur + href;
+  return href;
+}
+window.addEventListener("message", (e) => {
+  const d = e.data;
+  if (!d || !d.wbNav) return;
+  const node = document.getElementById("task-" + d.wbNav);
+  if (!node) return;
+  const b = node._block;
+  let page = resolveHref(node, d.href);
+  if (d.method === "POST") phpOpen(b, node, page, "POST", d.body);
+  else phpOpen(b, node, d.body != null && d.body !== "" ? page.split("?")[0] + "?" + d.body : page, "GET");
+});
+const enc = (o) => new URLSearchParams(o || {}).toString();
+async function phpCheck(b, node) {
+  const fb = node.querySelector(".feedback");
+  const t = T(b.id);
+  const files = phpFiles(b, node);
+  t.v = files[b.file]; t.att++;
+  fb.textContent = phpBoot ? "Testing your website…" : "Loading PHP (the first time takes a few seconds)…";
+  let problem = null;
+  const rr = await phpReset(b, node, files);
+  node._dirty = true;
+  if (!rr.ok) problem = "PHP couldn't start: " + rr.error;
+  let last = null, lastPage = b.entry || b.file;
+  for (const step of problem ? [] : b.checks) {
+    if (step.php) await phpCall({ cmd: "write", name: "__check.php", text: step.php });
+    const page = step.php ? "__check.php" : step.page + (step.get ? "?" + enc(step.get) : "");
+    const r = await phpCall({ cmd: "request", page, method: step.post ? "POST" : "GET", body: enc(step.post) });
+    if (!r.ok) { problem = r.error; break; }
+    if (!step.php) { last = r; lastPage = page; }
+    const fatal = phpErrorLine(r);
+    if (fatal) { problem = "PHP stopped with an error: " + fatal; break; }
+    if (r.status === 404) { problem = r.errors; break; }
+    const doc = new DOMParser().parseFromString(r.text || "", "text/html");
+    try { problem = step.expect(doc, r.text || "", r); } catch (err) { problem = "The check couldn't read your page: " + err.message; }
+    if (problem) break;
+  }
+  if (last) showPhpPage(b, node, lastPage, last, files);
+  if (!problem) {
+    if (t.s !== "shown") t.s = "correct";
+    node.classList.add("is-correct"); node.classList.remove("is-shown");
+    fb.textContent = "All checks passed.";
+    node.querySelector(".model-btn").hidden = true;
+  } else {
+    fb.textContent = "Not yet: " + problem;
+    if (t.att >= 2) node.querySelector(".model-btn").hidden = false;
+  }
+  save();
+}
+const pageText = (doc) => (doc.body ? doc.body.textContent : "").replace(/\s+/g, " ");
+
+// ---------- views ----------
+const $main = () => document.getElementById("main");
+function labelFor(b, prefix, counter) { return `${prefix} ${counter}`; }
+
+function renderChapter(ch) {
+  let n = 0;
+  const lab = () => `Try it ${ch.num}.${++n}`;
+  const p = progress(ch);
+  const rag = S.rag[ch.id] || [];
+  const idx = CHAPTERS.indexOf(ch);
+  let h = `<header class="ch-head"><p class="eyebrow">Chapter ${ch.num}</p><h2>${ch.title}</h2>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.total}" aria-valuenow="${p.done}"><span style="width:${(100 * p.done) / p.total}%"></span></div><p class="small">${p.done} of ${p.total} tasks done</p></header>
+    <div class="intentions"><h3>Learning intentions</h3><ul>${ch.intentions.map((i) => `<li>${i}</li>`).join("")}</ul></div>`;
+  if (ch.recall.length) {
+    h += `<div class="recall"><h3>Quick recall</h3><p class="small">Questions from earlier chapters, to keep them fresh.</p>`;
+    ch.recall.forEach((b, i) => { h += R[b.type](b, `Recall ${i + 1}`); });
+    h += `</div>`;
+  }
+  ch.blocks.forEach((b) => { h += R[b.type](b, ["text", "figure", "gen", "dbview"].includes(b.type) ? "" : lab()); });
+  h += `<div class="exam"><h3>Exam practice</h3><p class="small">Write a full answer, then mark it against the marking points.</p>`;
+  ch.exam.forEach((b, i) => { h += R[b.type](b, `Exam ${ch.num}.${i + 1}`); });
+  h += `</div><div class="rag"><h3>How confident are you?</h3>${ch.intentions.map((it, i) => `<div class="rag-row"><span>${it}</span><div class="rag-btns" role="group" aria-label="${esc(it)}">${["Not yet", "Getting there", "Confident"].map((l, j) => `<button type="button" class="rag-btn r${j} ${rag[i] === j ? "on" : ""}" data-i="${i}" data-j="${j}">${l}</button>`).join("")}</div></div>`).join("")}</div>
+    <nav class="pager">${idx > 0 ? `<a href="#${CHAPTERS[idx - 1].id}">← ${CHAPTERS[idx - 1].title}</a>` : `<a href="#home">← Overview</a>`}${idx < CHAPTERS.length - 1 ? `<a href="#${CHAPTERS[idx + 1].id}">${CHAPTERS[idx + 1].title} →</a>` : `<a href="#home">Overview →</a>`}</nav>`;
+  $main().innerHTML = h;
+  $main().querySelectorAll(".task.gen").forEach(newGen);
+  $main().querySelectorAll(".web-task").forEach((n) => renderPreview(n, n.querySelector(".editor").value));
+  bindChapter(ch);
+}
+
+function renderHome() {
+  const all = CHAPTERS.map(progress);
+  const done = all.reduce((a, p) => a + p.done, 0), total = all.reduce((a, p) => a + p.total, 0);
+  const next = CHAPTERS.find((c) => { const p = progress(c); return p.done < p.total; }) || CHAPTERS[0];
+  $main().innerHTML = `<header class="hero"><p class="eyebrow">Higher Computing Science</p><h2>${BOOK.short} workbook</h2>
+    <p class="lede">Learn a little, try it straight away, get instant feedback. Every chapter starts with quick recall from earlier chapters and ends with exam practice and a confidence check.</p>
+    <div class="hero-stats"><div><b>${done}</b><span>of ${total} tasks done</span></div><a class="primary big" href="#${next.id}">${done ? "Continue" : "Start"}: ${next.title}</a></div></header>
+    <div class="cards">${CHAPTERS.map((c, i) => { const p = all[i]; const rag = S.rag[c.id] || []; const conf = rag.filter((x) => x === 2).length; return `<a class="card ${p.done === p.total ? "complete" : ""}" href="#${c.id}"><span class="num">${c.num}</span><span class="ct">${c.title}</span><span class="bar"><span style="width:${(100 * p.done) / p.total}%"></span></span><span class="small">${p.done}/${p.total} tasks${conf ? ` · ${conf}/${c.intentions.length} confident` : ""}</span></a>`; }).join("")}</div>
+    <div class="howto"><h3>How it works</h3><ul><li><b>Try it</b> tasks check your answer instantly. After two tries you can see the answer.</li>${BOOK.howto.map((h) => `<li>${h}</li>`).join("")}<li><b>Practice machines</b> make a new question every time, so you can practise as much as you like.</li><li><b>Exam practice</b>: write your answer, then tick the marking points it makes.</li></ul>
+    <h3>Keeping your progress</h3><p>This browser remembers your work, but only on this device, and a shared school computer may forget it when you log off. At the end of each lesson, <b>download your progress file</b> and keep it in your OneDrive or Google Drive. Next time, on any device, <b>load</b> it to carry on where you left off.</p>
+    <div class="save-row"><button type="button" class="primary home-save">Download my progress</button><button type="button" class="ghost home-load">Load my progress</button></div>
+    <p class="small">${S.savedAt ? `Last downloaded: ${new Date(S.savedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}.` : "You haven't downloaded a progress file yet."} <button type="button" class="link reset-btn">Reset my progress</button></p><div class="confirm" hidden><p>Clear every answer and start again?</p><button type="button" class="primary danger yes-reset">Yes, clear it</button><button type="button" class="ghost no-reset">Keep my progress</button></div></div>`;
+  $main().querySelector(".home-save").onclick = () => document.getElementById("save-btn").click();
+  $main().querySelector(".home-load").onclick = () => document.getElementById("load-file").click();
+  $main().querySelector(".reset-btn").onclick = () => { $main().querySelector(".confirm").hidden = false; };
+  $main().querySelector(".no-reset").onclick = () => { $main().querySelector(".confirm").hidden = true; };
+  $main().querySelector(".yes-reset").onclick = () => { S = { tasks: {}, rag: {} }; save(); route(); };
+}
+
+function renderNav(active) {
+  document.getElementById("nav").innerHTML = `<a href="#home" class="${active === "home" ? "on" : ""}"><span class="num">·</span>Overview</a>` + CHAPTERS.map((c) => { const p = progress(c); return `<a href="#${c.id}" class="${active === c.id ? "on" : ""} ${p.done === p.total ? "complete" : ""}"><span class="num">${c.num}</span><span class="nt">${c.title}</span><span class="mini">${p.done}/${p.total}</span></a>`; }).join("");
+}
+
+function refreshProgress(ch) {
+  const p = progress(ch);
+  const head = $main().querySelector(".ch-head");
+  if (head) { head.querySelector(".bar span").style.width = (100 * p.done) / p.total + "%"; head.querySelector(".small").textContent = `${p.done} of ${p.total} tasks done`; }
+  renderNav(ch.id);
+}
+
+function bindChapter(ch) {
+  const all = [...ch.recall, ...ch.blocks, ...ch.exam];
+  const byId = Object.fromEntries(all.filter((b) => b.id).map((b) => [b.id, b]));
+  const m = $main();
+  m.onclick = (e) => {
+    const bit = e.target.closest(".bit");
+    if (bit) { bit.textContent = bit.textContent === "1" ? "0" : "1"; bit.classList.remove("wrong"); return; }
+    const gnode = e.target.closest(".task.gen");
+    if (gnode) {
+      if (e.target.closest(".gen-new")) newGen(gnode);
+      else if (e.target.closest(".gen-check")) checkGen(gnode);
+      else if (e.target.closest(".gen-show")) showGen(gnode);
+      return;
+    }
+    const rb = e.target.closest(".rag-btn");
+    if (rb) { const r = (S.rag[ch.id] = S.rag[ch.id] || []); r[Number(rb.dataset.i)] = Number(rb.dataset.j); save(); rb.parentNode.querySelectorAll(".rag-btn").forEach((x) => x.classList.toggle("on", x === rb)); return; }
+    const node = e.target.closest(".task[data-id]");
+    if (!node) return;
+    const b = byId[node.dataset.id];
+    const t = T(b.id);
+    const fb = node.querySelector(".feedback");
+    const wbtn = e.target.closest(".width-btn");
+    if (wbtn) { const f = node.querySelector(".preview"); f.style.width = wbtn.dataset.w ? wbtn.dataset.w + "px" : ""; return; }
+    if (b.type === "php") {
+      node._block = b;
+      if (e.target.closest(".run-btn")) { node._dirty = true; phpOpen(b, node, b.entry || b.file, b.runPost ? "POST" : "GET", b.runPost ? enc(b.runPost) : ""); }
+      else if (e.target.closest(".code-check")) phpCheck(b, node).then(() => refreshProgress(ch));
+      else if (e.target.closest(".reset-code")) { node.querySelector(".editor").value = b.starter || ""; t.v = b.starter || ""; node._dirty = true; save(); }
+      else if (e.target.closest(".model-btn")) { node.querySelector(".model").hidden = false; if (t.s !== "correct") { t.s = "shown"; node.classList.add("is-shown"); } save(); refreshProgress(ch); }
+      return;
+    }
+    if (b.type === "code" || b.type === "web" || b.type === "sql") {
+      const run = b.type === "code" ? (m) => codeRun(b, node, m) : b.type === "sql" ? (m) => sqlTask(b, node, m) : (m) => (m === "run" ? renderPreview(node, node.querySelector(".editor").value) : webCheck(b, node));
+      if (e.target.closest(".run-btn")) run("run");
+      else if (e.target.closest(".stdin-send")) run("input");
+      else if (e.target.closest(".code-check")) Promise.resolve(run("check")).then(() => refreshProgress(ch));
+      else if (e.target.closest(".reset-code")) { node.querySelector(".editor").value = b.starter || ""; t.v = b.starter || ""; save(); if (b.type === "web") renderPreview(node, t.v); }
+      else if (e.target.closest(".model-btn")) { node.querySelector(".model").hidden = false; if (t.s !== "correct") { t.s = "shown"; node.classList.add("is-shown"); } save(); refreshProgress(ch); }
+      return;
+    }
+    if (e.target.closest(".hint-btn")) { const hn = node.querySelector(".hint"); hn.hidden = !hn.hidden; return; }
+    if (e.target.closest(".show-btn")) { revealAnswer(b, node); if (t.s !== "correct") t.s = "shown"; node.className = "task is-shown"; fb.textContent = "Answer shown. Try the next one on your own."; save(); refreshProgress(ch); return; }
+    if (e.target.closest(".mark-btn")) {
+      const pts = node.querySelector(".points");
+      t.v = node.querySelector("textarea").value;
+      if (pts.hidden) { pts.hidden = false; t.s = "marked"; t.ticks = t.ticks || []; node.classList.add("is-marked"); e.target.textContent = "Hide marking points"; pts.querySelector(".score").textContent = `You gave yourself ${t.ticks.length} of ${b.marks}.`; }
+      else { pts.hidden = true; e.target.textContent = "Mark my answer"; }
+      save(); refreshProgress(ch); return;
+    }
+    const opt = e.target.closest(".opt");
+    if (opt && b.type === "multi") { opt.classList.toggle("picked"); opt.setAttribute("aria-pressed", opt.classList.contains("picked")); return; }
+    if (opt && b.type === "choice") {
+      node.querySelectorAll(".opt").forEach((x) => x.classList.toggle("picked", x === opt));
+      t.v = Number(opt.dataset.i); t.att++;
+      if (t.v === b.correct) { t.s = t.s === "shown" ? "shown" : "correct"; node.className = "task is-correct"; fb.textContent = "Correct."; }
+      else { fb.textContent = "Not yet. Try another option."; if (t.att >= 2) node.querySelector(".show-btn").hidden = false; }
+      save(); refreshProgress(ch); return;
+    }
+    if (e.target.closest(".check-btn")) {
+      const r = evaluate(b, node);
+      t.v = r.v; t.att++;
+      if (r.ok) { if (t.s !== "shown") t.s = "correct"; node.className = "task is-correct"; fb.textContent = "Correct."; node.querySelector(".show-btn").hidden = true; }
+      else { fb.textContent = b.type === "bits" || b.type === "fp" ? "Not yet. The red bits are wrong; try again." : "Not yet. Check the highlighted answers and try again."; if (t.att >= 2) node.querySelector(".show-btn").hidden = false; }
+      save(); refreshProgress(ch);
+    }
+  };
+  m.onchange = (e) => {
+    const cb = e.target.closest(".point input");
+    if (!cb) return;
+    const node = e.target.closest(".task[data-id]"); const b = byId[node.dataset.id]; const t = T(b.id);
+    t.ticks = [...node.querySelectorAll(".point input")].map((x, i) => (x.checked ? i : -1)).filter((i) => i >= 0);
+    node.querySelector(".score").textContent = `You gave yourself ${t.ticks.length} of ${b.marks}.`;
+    save();
+  };
+  m.oninput = (e) => {
+    const ta = e.target.closest("textarea");
+    if (!ta) return;
+    const t = T(ta.closest(".task").dataset.id);
+    t.v = ta.value;
+    save();
+    const pn = ta.closest(".php-task"); if (pn) pn._dirty = true;
+  };
+  m.onkeydown = (e) => {
+    if (e.key === "Enter" && e.target.classList && e.target.classList.contains("stdin-in")) { e.preventDefault(); e.target.parentNode.querySelector(".stdin-send").click(); return; }
+    const ed = e.target.closest("textarea.editor");
+    if (ed && e.key === "Escape") { ed.dataset.leave = "1"; return; }
+    if (ed && e.key === "Tab" && ed.dataset.leave === "1") { delete ed.dataset.leave; return; }
+    if (ed && (e.key === "Tab" || e.key === "Enter") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      delete ed.dataset.leave;
+      const { selectionStart: a, selectionEnd: z, value } = ed;
+      let insert;
+      if (e.key === "Tab") {
+        if (e.shiftKey) return;
+        insert = "    ";
+      } else {
+        const lineStart = value.lastIndexOf("\n", a - 1) + 1;
+        const line = value.slice(lineStart, a);
+        const indent = line.match(/^ */)[0];
+        insert = "\n" + indent + (/:\s*$/.test(line) ? "    " : "");
+      }
+      e.preventDefault();
+      ed.value = value.slice(0, a) + insert + value.slice(z);
+      ed.selectionStart = ed.selectionEnd = a + insert.length;
+      ed.dispatchEvent(new Event("input", { bubbles: true }));
+      return;
+    }
+    if (e.key === "Enter" && e.target.matches("input[type=text]")) { const n = e.target.closest(".task"); const btn = n && (n.querySelector(".check-btn") || n.querySelector(".gen-check")); if (btn) btn.click(); }
+  };
+}
+
+// ---------- progress file ----------
+const FILE_TAG = BOOK.tag;
+function countDone(state) {
+  return CHAPTERS.reduce((a, ch) => a + countable(ch).filter((b) => { const t = state.tasks[b.id]; return t && ["correct", "shown", "marked"].includes(t.s); }).length, 0);
+}
+const totalTasks = () => CHAPTERS.reduce((a, ch) => a + countable(ch).length, 0);
+function setStatus(msg) { document.getElementById("save-status").textContent = msg; }
+
+// Inside Claude, downloads go through the platform; on a self-hosted page, through an ordinary link.
+let claudeDownloads = null;
+try {
+  if (window.claude && typeof window.claude.use === "function") {
+    window.claude.use("downloads").then((d) => { claudeDownloads = d; }).catch(() => { claudeDownloads = null; });
+  }
+} catch (e) { claudeDownloads = null; }
+
+document.getElementById("save-btn").onclick = async () => {
+  const savedAt = new Date().toISOString();
+  const data = JSON.stringify({ app: FILE_TAG, version: 1, savedAt, progress: Object.assign({}, S, { savedAt }) }, null, 1);
+  const filename = `${BOOK.file}-progress-${savedAt.slice(0, 10)}.json`;
+  const done = () => { S.savedAt = savedAt; save(); setStatus(`Saved ${countDone(S)} of ${totalTasks()} tasks to ${filename}. Keep it in your OneDrive or Google Drive.`); if (!location.hash || location.hash === "#home") route(); };
+  if (claudeDownloads) {
+    try { await claudeDownloads.save({ filename, data }); done(); }
+    catch (err) {
+      const code = err && err.code;
+      if (code === "declined") setStatus("Download cancelled. Nothing was saved.");
+      else if (code === "rate_limited") setStatus("A save is already waiting for you to confirm. Try again in a moment.");
+      else setStatus("Downloads aren't available in this view. Open the workbook from your school's link to save a file.");
+    }
+    return;
+  }
+  try {
+    const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    done();
+  } catch (e) {
+    setStatus("This browser blocked the download. Try another browser, or ask your teacher.");
+  }
+};
+
+let pending = null;
+document.getElementById("load-file").onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(reader.result);
+      if (d.app !== FILE_TAG || !d.progress || typeof d.progress.tasks !== "object") throw new Error("not ours");
+      pending = { tasks: d.progress.tasks || {}, rag: d.progress.rag || {}, savedAt: d.progress.savedAt };
+      const when = d.savedAt ? new Date(d.savedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : "an unknown date";
+      document.getElementById("load-summary").textContent = `This file was saved on ${when} and has ${countDone(pending)} of ${totalTasks()} tasks done. You have ${countDone(S)} done here.`;
+      document.getElementById("load-confirm").hidden = false;
+      setStatus("");
+    } catch (err) {
+      setStatus(`That file isn't a ${BOOK.short} progress file. Choose the .json file you downloaded from this workbook.`);
+    }
+  };
+  reader.onerror = () => setStatus("The file couldn't be read. Try choosing it again.");
+  reader.readAsText(file);
+};
+document.getElementById("load-yes").onclick = () => {
+  if (!pending) return;
+  S = pending; pending = null; save();
+  document.getElementById("load-confirm").hidden = true;
+  setStatus(`Progress loaded: ${countDone(S)} of ${totalTasks()} tasks done.`);
+  route();
+};
+document.getElementById("load-no").onclick = () => { pending = null; document.getElementById("load-confirm").hidden = true; setStatus("Nothing changed."); };
+
+function route() {
+  const id = location.hash.replace("#", "");
+  const ch = CHAPTERS.find((c) => c.id === id);
+  renderNav(ch ? ch.id : "home");
+  if (ch) renderChapter(ch); else renderHome();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+
+</script>
+</body>
+</html>
