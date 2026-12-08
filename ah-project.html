@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Workbook (2026)</title>
+<title>Project Workbook (2026) · Advanced Higher Computing Science</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -80,6 +80,9 @@ h3 { font-family: var(--font-display); font-weight: 600; font-size: 21px; margin
 .tbl { border-collapse: collapse; margin: 10px 0; font-size: 15.5px; }
 .tbl th, .tbl td { text-align: left; padding: 7px 14px 7px 0; border-bottom: 1px solid var(--line); }
 .tbl th { color: var(--muted); font-weight: 700; }
+.gantt th, .gantt td { text-align: center; padding: 6px 10px; min-width: 38px; }
+.gantt th:first-child, .gantt td:first-child { text-align: left; }
+.gantt td.gantt-on { background: var(--accent); border-bottom: 2px solid var(--surface, #fff); }
 .fig { margin: 22px 0; padding: 14px; border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
 .fig svg { width: 100%; min-width: 520px; height: auto; display: block; }
 
@@ -169,6 +172,7 @@ input.gap { padding: 3px 6px; font-family: var(--font-mono); margin: 0 2px; }
 .stdin { font: 14px/1.4 var(--font-mono); width: min(360px, 100%); }
 .console { background: #18100c; color: #d8f3e8; font: 14px/1.5 var(--font-mono); padding: 12px 14px; border-radius: 10px; white-space: pre-wrap; margin: 12px 0 0; max-height: 320px; overflow: auto; }
 .console.err { color: #ffd0c8; }
+.callout { border-left: 4px solid var(--accent); background: var(--surface-2); padding: 10px 14px; border-radius: 8px; margin: 14px 0; }
 .preview-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .preview-bar p { margin: 0; }
 .width-toggle { display: flex; gap: 6px; }
@@ -232,6 +236,7 @@ button:disabled { opacity: .55; cursor: progress; }
   <main id="main"></main>
 </div>
 <script>
+const COURSE = "Advanced Higher Computing Science";
 // ---------- pure logic (tested in node) ----------
 function toTwos(n, bits) {
   if (n < 0) n = n + 2 ** bits;
@@ -673,6 +678,15 @@ function revealAnswer(b, node) {
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const pick = (arr) => arr[rnd(0, arr.length - 1)];
 const GEN = {
+  bin() { const n = rnd(1, 255); return { q: `Represent <b>${n}</b> in 8-bit binary.`, input: "bits", n: 8, answer: n.toString(2).padStart(8, "0"), places: "plain" }; },
+  fromBin() { const n = rnd(1, 255); return { q: `Convert <span class="mono">${n.toString(2).padStart(8, "0")}</span> to denary.`, input: "num", answer: n }; },
+  n5predef() {
+    const words = ["Glasgow", "Inverness", "Aberdeen", "Stirling", "Dundee", "Kirkwall", "Paisley", "Oban"];
+    const k = pick(["len", "round", "round1"]);
+    if (k === "len") { const w = pick(words); return { q: `What is <span class="mono">len("${w}")</span>?`, input: "num", answer: w.length }; }
+    if (k === "round") { const x = rnd(100, 999) / 10 + 0.04; return { q: `What is <span class="mono">round(${x.toFixed(2)})</span>?`, input: "num", answer: Math.round(x) }; }
+    const x = rnd(1000, 9999) / 100 + 0.004; return { q: `What is <span class="mono">round(${x.toFixed(3)}, 1)</span>?`, input: "num", answer: Math.round(x * 10) / 10 };
+  },
   twos() { const n = rnd(-128, -1); return { q: `Represent <b>${n}</b> in 8-bit two's complement.`, input: "bits", n: 8, answer: toTwos(n, 8) }; },
   fromTwos() { const n = rnd(-128, -1); return { q: `Convert <span class="mono">${toTwos(n, 8)}</span> to denary.`, input: "num", answer: n }; },
   fp() { const fr = pick([0, 0.5, 0.25, 0.75, 0.125, 0.375, 0.625, 0.875]); let v = rnd(0, 40) + fr; if (v === 0) v = 0.75; if (Math.random() < 0.4) v = -v; return { q: `Represent <b>${v}</b> in floating point (sign, 15-bit mantissa, 8-bit exponent).`, input: "fp", value: v }; },
@@ -705,7 +719,7 @@ function newGen(node) {
   let body = `<p class="q">${g.q}</p>`;
   if (g.input === "num") body += `<div class="answer-row"><input type="text" inputmode="decimal" autocomplete="off" aria-label="Your answer"></div>`;
   if (g.input === "text") body += `<div class="answer-row"><input type="text" autocomplete="off" aria-label="Your answer"></div>`;
-  if (g.input === "bits") body += `<div class="bits">${placeRow("twos", 8)}<div class="bitrow">${bitCells("b", 8)}</div></div>`;
+  if (g.input === "bits") body += `<div class="bits">${placeRow(g.places || "twos", 8)}<div class="bitrow">${bitCells("b", 8)}</div></div>`;
   if (g.input === "fp") body += `<div class="fp"><div class="fp-part"><span class="fp-label">Sign</span><div class="bitrow">${bitCells("s", 1)}</div></div><div class="fp-part"><span class="fp-label">Mantissa (15 bits)</span><div class="bitrow">${bitCells("m", 15)}</div></div><div class="fp-part"><span class="fp-label">Exponent (8 bits)</span><div class="bitrow">${bitCells("e", 8)}</div></div></div>`;
   node.querySelector(".gen-body").innerHTML = body;
   node.querySelector(".feedback").textContent = "";
@@ -819,8 +833,15 @@ const AH_RULES = [
   [/\bbisect\b/, "<span class='mono'>bisect</span> does the binary search for you: write the algorithm yourself."],
   [/\bimport\s+(tkinter|pygame)|\bfrom\s+(tkinter|pygame)/, "Tkinter and PyGame are pre-written frameworks, which the 2026 project rules don't allow."],
 ];
-const LEVEL_RULES = BOOK.level === "ah" ? AH_RULES : HIGHER_RULES;
-const LEVEL_NAME = BOOK.level === "ah" ? "Advanced Higher check" : "Higher check";
+const N5_RULES = [
+  [/\bsum\s*\(/, "<span class='mono'>sum()</span> does the running total for you. The course assesses the running total algorithm, so add up the values in a loop."],
+  [/\b(max|min)\s*\(/, "<span class='mono'>max()</span> and <span class='mono'>min()</span> aren't National 5 predefined functions: traverse the array with a loop instead."],
+  [/\btry\s*:/, "try/except isn't part of National 5: validate input with a conditional (while) loop."],
+  [/\bbreak\b/, "<span class='mono'>break</span> isn't needed: use a conditional loop whose condition becomes false."],
+  [/\[[^\]]*\bfor\b[^\]]*\]/, "List comprehensions aren't part of National 5: use a fixed loop."],
+];
+const LEVEL_RULES = BOOK.level === "ah" ? AH_RULES : BOOK.level === "n5" ? N5_RULES : HIGHER_RULES;
+const LEVEL_NAME = BOOK.level === "ah" ? "Advanced Higher check" : BOOK.level === "n5" ? "National 5 check" : "Higher check";
 function higherNote(node, src) {
   const notes = LEVEL_RULES.filter(([re]) => re.test(src.replace(/#.*$/gm, ""))).map(([, msg]) => `<li>${msg}</li>`);
   const box = node.querySelector(".higher-note");
@@ -1237,7 +1258,7 @@ function renderHome() {
   const all = CHAPTERS.map(progress);
   const done = all.reduce((a, p) => a + p.done, 0), total = all.reduce((a, p) => a + p.total, 0);
   const next = CHAPTERS.find((c) => { const p = progress(c); return p.done < p.total; }) || CHAPTERS[0];
-  $main().innerHTML = `<header class="hero"><p class="eyebrow">Higher Computing Science</p><h2>${BOOK.short} workbook</h2>
+  $main().innerHTML = `<header class="hero"><p class="eyebrow">${COURSE}</p><h2>${BOOK.short} workbook</h2>
     <p class="lede">Learn a little, try it straight away, get instant feedback. Every chapter starts with quick recall from earlier chapters and ends with exam practice and a confidence check.</p>
     <div class="hero-stats"><div><b>${done}</b><span>of ${total} tasks done</span></div><a class="primary big" href="#${next.id}">${done ? "Continue" : "Start"}: ${next.title}</a></div></header>
     <div class="cards">${CHAPTERS.map((c, i) => { const p = all[i]; const rag = S.rag[c.id] || []; const conf = rag.filter((x) => x === 2).length; return `<a class="card ${p.done === p.total ? "complete" : ""}" href="#${c.id}"><span class="num">${c.num}</span><span class="ct">${c.title}</span><span class="bar"><span style="width:${(100 * p.done) / p.total}%"></span></span><span class="small">${p.done}/${p.total} tasks${conf ? ` · ${conf}/${c.intentions.length} confident` : ""}</span></a>`; }).join("")}</div>
